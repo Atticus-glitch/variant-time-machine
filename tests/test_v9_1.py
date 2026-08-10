@@ -7,6 +7,10 @@ from pathlib import Path
 import numpy as np
 import pytest
 
+from variant_time_machine.final_validation import (
+    FinalValidationError,
+    final_validation_status,
+)
 from variant_time_machine.v8_presentation import sha256_file
 from variant_time_machine.v9_1 import (
     V91Error,
@@ -18,6 +22,9 @@ from variant_time_machine.v9_1 import (
 )
 from variant_time_machine.v9_1_finalize import (
     EXPECTED_ELIGIBLE_PROTOCOL_SHA256,
+    EXPECTED_ORIGINAL_V9_REGISTRY_SHA256,
+    EXPECTED_V8_REGISTRY_SHA256,
+    ORIGINAL_V91_FINALIZER_SHA256,
     _authenticate_trial,
     _eligible_protocol_hash,
 )
@@ -220,3 +227,197 @@ def test_published_v9_1_oof_and_calibration_schemas_are_complete() -> None:
         "authenticated_family_trial",
         "fully_nested_selection_procedure",
     }
+
+
+def test_v8_and_original_v9_registry_bytes_remain_frozen() -> None:
+    registry_dir = ROOT / "outputs/model_registry"
+    assert sha256_file(registry_dir / "model_v8.json") == EXPECTED_V8_REGISTRY_SHA256
+    assert (
+        sha256_file(registry_dir / "model_v9_original.json")
+        == EXPECTED_ORIGINAL_V9_REGISTRY_SHA256
+    )
+
+
+def test_v9_1_registry_has_explicit_candidate_and_claim_locks() -> None:
+    registry_dir = ROOT / "outputs/model_registry"
+    published = registry_dir / "model_v9_1.json"
+    bundled = ROOT / "outputs/v9_1_development/model_registry.json"
+    assert published.read_bytes() == bundled.read_bytes()
+    registry = json.loads(published.read_text(encoding="utf-8"))
+    assert registry["status"] == "internal_development_candidate"
+    assert registry["official_model"] is False
+    assert registry["independent_final_test"] is False
+    assert registry["final_test_evaluated"] is False
+    assert registry["labels_previously_opened"] is True
+    assert registry["can_use_for_final_claim"] is False
+    assert registry["medical_or_clinical_use"] is False
+    assert registry["no_clear_superiority"] is True
+    assert registry["selected_families_per_outer_fold"] == {
+        "extra_trees": 800,
+        "random_forest": 200,
+    }
+    assert registry["selected_family_outer_fold_counts"] == {
+        "extra_trees": 4,
+        "random_forest": 1,
+    }
+    assert "records" in registry["selected_families_per_outer_fold_unit"]
+
+
+def test_v9_1_registry_reported_metrics_and_intervals_match() -> None:
+    registry = json.loads((ROOT / "outputs/model_registry/model_v9_1.json").read_text())
+    assert registry["reported_metrics"] == {
+        "accuracy": 0.875,
+        "balanced_accuracy": 0.8838,
+        "benign_recall": 0.8698,
+        "brier_score": 0.0736,
+        "component_weighted_balanced_accuracy": 0.8939,
+        "false_negatives": 19,
+        "false_positives": 106,
+        "macro_f1": 0.8233,
+        "pathogenic_recall": 0.8978,
+        "true_negatives": 708,
+        "true_positives": 167,
+    }
+    assert registry["reported_bootstrap_intervals_95_percent"] == {
+        "accuracy": [0.8491, 0.8998],
+        "benign_recall": [0.8396, 0.8989],
+        "component_weighted_balanced_accuracy": [0.8656, 0.9192],
+        "macro_f1": [0.7855, 0.8582],
+        "pathogenic_recall": [0.8503, 0.9405],
+    }
+    paired = registry["reported_paired_intervals"]
+    assert paired["v9_1_minus_original_v9"] == [-0.0043, 0.0464]
+    assert paired["v9_1_minus_frozen_v8"] == [-0.0123, 0.0378]
+    assert all(lower < 0 < upper for lower, upper in paired.values())
+
+
+def test_v8_v9_1_error_tradeoff_is_recorded_exactly() -> None:
+    v8 = json.loads((ROOT / "outputs/model_registry/model_v8.json").read_text())
+    v9_1 = json.loads((ROOT / "outputs/model_registry/model_v9_1.json").read_text())
+    assert v8["confusion_matrix"]["actual_pathogenic"]["predicted_benign"] == 31
+    assert v8["confusion_matrix"]["actual_benign"]["predicted_pathogenic"] == 74
+    assert v9_1["reported_metrics"]["false_negatives"] == 19
+    assert v9_1["reported_metrics"]["false_positives"] == 106
+    assert 31 - 19 == 12
+
+
+def test_candidate_manifest_and_pending_final_validation_gate() -> None:
+    manifest = json.loads(
+        (ROOT / "outputs/final_validation/v9_1_candidate_manifest.json").read_text()
+    )
+    assert manifest["status"] == "frozen_candidate_pending_final_validation"
+    assert manifest["artifact_sha256"] == sha256_file(ROOT / manifest["artifact_path"])
+    threshold_selection = json.loads(
+        (ROOT / "outputs/v9_1_development/threshold_selection.json").read_text()
+    )["full_development_selection"]
+    assert manifest["threshold"] == threshold_selection["threshold"]
+    assert manifest["reported_threshold"] == 0.5
+    assert (
+        manifest["safety_threshold"]
+        == threshold_selection["safety_threshold_report_only"]
+    )
+    assert manifest["reported_safety_threshold"] == 0.37
+    assert manifest["final_test_evaluated"] is False
+    for item in manifest["frozen_file_hashes"].values():
+        assert sha256_file(ROOT / item["path"]) == item["sha256"]
+    status = final_validation_status(ROOT)
+    assert status["status"] == "pending_no_unopened_test"
+    assert status["final_test_evaluated"] is False
+
+
+def test_final_validation_cannot_complete_without_outputs(tmp_path: Path) -> None:
+    output_dir = tmp_path / "outputs/final_validation"
+    artifact = tmp_path / "model.joblib"
+    output_dir.mkdir(parents=True)
+    artifact.write_bytes(b"frozen candidate")
+    manifest = {
+        "artifact_path": "model.joblib",
+        "artifact_sha256": sha256_file(artifact),
+        "final_test_evaluated": True,
+        "official_model": False,
+    }
+    (output_dir / "v9_1_candidate_manifest.json").write_text(
+        json.dumps(manifest), encoding="utf-8"
+    )
+    with pytest.raises(FinalValidationError, match="cannot be complete"):
+        final_validation_status(tmp_path)
+
+
+def test_final_validation_rejects_self_asserted_post_label_hash(tmp_path: Path) -> None:
+    output_dir = tmp_path / "outputs/final_validation"
+    artifact = tmp_path / "model.joblib"
+    output_dir.mkdir(parents=True)
+    artifact.write_bytes(b"frozen candidate")
+    (output_dir / "v9_1_final_predictions.csv").write_text(
+        "variation_id,component_hash,v9_1_probability,v9_1_prediction\n"
+        "1,component,0.8,moved_toward_pathogenic\n",
+        encoding="utf-8",
+    )
+    (output_dir / "v9_1_final_metrics.json").write_text("{}\n", encoding="utf-8")
+    (output_dir / "v9_1_final_report.md").write_text(
+        "# Fabricated report\n", encoding="utf-8"
+    )
+    (output_dir / "v9_1_candidate_manifest.json").write_text(
+        json.dumps(
+            {
+                "artifact_path": "model.joblib",
+                "artifact_sha256": sha256_file(artifact),
+                "final_test_evaluated": True,
+                "official_model": False,
+                "threshold": 0.5,
+            }
+        ),
+        encoding="utf-8",
+    )
+    with pytest.raises(FinalValidationError, match="before-label commitment"):
+        final_validation_status(tmp_path)
+
+
+def test_final_validation_reports_and_figures_exist_without_fake_metrics() -> None:
+    for path in (
+        "research/final-validation-data-plan.md",
+        "research/sealed-final-test-protocol.md",
+        "research/no-sealed-final-test-yet.md",
+        "research/strongest-truthful-claim.md",
+    ):
+        assert (ROOT / path).is_file()
+    output_dir = ROOT / "outputs/final_validation"
+    assert not (output_dir / "v9_1_final_predictions.csv").exists()
+    assert not (output_dir / "v9_1_final_metrics.json").exists()
+    assert not (output_dir / "v9_1_final_report.md").exists()
+    expected_figures = {
+        "v9_1_v8_confusion_matrices.png",
+        "v9_1_false_negatives.png",
+        "v9_1_false_positives.png",
+        "v9_1_feature_ablation.png",
+        "v9_1_bootstrap_intervals.png",
+        "v9_1_model_version_timeline.png",
+        "v9_1_development_vs_final_status.png",
+    }
+    assert all(
+        (ROOT / "outputs/figures" / filename).stat().st_size > 10_000
+        for filename in expected_figures
+    )
+    figure_manifest = json.loads(
+        (ROOT / "outputs/figures/v9_1_figure_manifest.json").read_text()
+    )
+    assert set(figure_manifest["figure_hashes"]) == expected_figures
+    for filename, expected_hash in figure_manifest["figure_hashes"].items():
+        assert sha256_file(ROOT / "outputs/figures" / filename) == expected_hash
+
+
+def test_v9_1_manifest_preserves_training_and_metadata_provenance() -> None:
+    manifest = json.loads(
+        (ROOT / "outputs/v9_1_development/run_manifest.json").read_text()
+    )
+    assert (
+        manifest["implementation_hashes"]["src/variant_time_machine/v9_1_finalize.py"]
+        == ORIGINAL_V91_FINALIZER_SHA256
+    )
+    for relative, expected_hash in manifest[
+        "metadata_update_implementation_hashes"
+    ].items():
+        assert sha256_file(ROOT / relative) == expected_hash
+    assert (ROOT / "outputs/v9_1_development/run_manifest.json").read_bytes() == (
+        ROOT / "outputs/evaluations/v9_1_run_manifest.json"
+    ).read_bytes()

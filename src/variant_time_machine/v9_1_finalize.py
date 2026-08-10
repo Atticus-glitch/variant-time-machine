@@ -63,6 +63,26 @@ EXPECTED_FROZEN_OUTER_FOLDS_SHA256 = (
 EXPECTED_ELIGIBLE_PROTOCOL_SHA256 = (
     "925a72d8c7b0e23529e0b28a4a7b3e0ec837a4eff2f4f3b2ac3b16453bdd4559"
 )
+V91_INTERPRETATION = (
+    "V9.1 is a strong internal-development candidate. It improved pathogenic "
+    "recall and reduced false negatives compared with V8 on the same 1,000 rows, "
+    "but it had lower raw accuracy and more false positives. The paired intervals "
+    "cross zero, so V9.1 did not prove clear overall superiority over V8 or "
+    "original V9. Because all 1,000 labels were opened during V8 analysis, V9.1 "
+    "is not an independent final validation result."
+)
+EXPECTED_V8_REGISTRY_SHA256 = (
+    "999bfb8b7823085f50958a21e2212a0e2f914d5586c2295139ed8624aa68998a"
+)
+EXPECTED_ORIGINAL_V9_REGISTRY_SHA256 = (
+    "d01c8089e972ff37f4f9ca0134213261b83fc69f82dee3be2df18d8485a689db"
+)
+EXPECTED_V91_MODEL_SHA256 = (
+    "0d7a19a6289041daf79e56e7e407aa735d691742f01537ef64efbcb937533c13"
+)
+ORIGINAL_V91_FINALIZER_SHA256 = (
+    "8b146030cccf2cbc42458320e0081b7467ab481007af0783b38bab698e898916"
+)
 EXPECTED_TRIAL_OUTPUTS = {
     "bootstrap_intervals.json",
     "calibration.csv",
@@ -110,6 +130,97 @@ def _eligible_protocol_hash(config: dict[str, Any]) -> str:
     return hashlib.sha256(encoded).hexdigest()
 
 
+def _reported_candidate_fields(
+    metrics: dict[str, Any],
+    bootstrap: dict[str, Any],
+    comparison_rows: list[dict[str, Any]],
+    selected_family_counts: dict[str, int],
+) -> dict[str, Any]:
+    comparisons = {row["model"]: row for row in comparison_rows}
+    interval = bootstrap["intervals_95_percent"]["selected_v9_1"]
+    paired = bootstrap[
+        "selected_v9_1_paired_component_weighted_balanced_accuracy_difference"
+    ]
+
+    def comparison(model: str) -> dict[str, float]:
+        row = comparisons[model]
+        return {
+            "component_weighted_BA": round(
+                float(row["component_weighted_balanced_accuracy"]), 4
+            ),
+            "BA": round(float(row["balanced_accuracy"]), 4),
+            "accuracy": round(float(row["accuracy"]), 4),
+            "macro_F1": round(float(row["macro_f1"]), 4),
+            "pathogenic_recall": round(float(row["pathogenic_recall"]), 4),
+            "benign_recall": round(float(row["benign_recall"]), 4),
+        }
+
+    confusion = metrics["confusion_matrix"]
+    fold_counts = dict(
+        Counter(row["selected_family"] for row in metrics["outer_fold_metrics"])
+    )
+    return {
+        "status": "internal_development_candidate",
+        "official_model": False,
+        "independent_final_test": False,
+        "final_test_evaluated": False,
+        "labels_previously_opened": True,
+        "can_use_for_final_claim": False,
+        "medical_or_clinical_use": False,
+        "reported_metrics": {
+            "component_weighted_balanced_accuracy": round(
+                float(metrics["component_weighted_balanced_accuracy"]), 4
+            ),
+            "balanced_accuracy": round(float(metrics["balanced_accuracy"]), 4),
+            "accuracy": round(float(metrics["accuracy"]), 4),
+            "macro_f1": round(float(metrics["macro_f1"]), 4),
+            "pathogenic_recall": round(float(metrics["pathogenic_recall"]), 4),
+            "benign_recall": round(float(metrics["benign_recall"]), 4),
+            "brier_score": round(float(metrics["brier_score"]), 4),
+            "true_negatives": int(confusion["TN"]),
+            "false_positives": int(confusion["FP"]),
+            "false_negatives": int(confusion["FN"]),
+            "true_positives": int(confusion["TP"]),
+        },
+        "selected_families_per_outer_fold": selected_family_counts,
+        "selected_families_per_outer_fold_unit": (
+            "outer-validation records assigned by the family selected for their "
+            "fold; 200 records per fold"
+        ),
+        "selected_family_record_counts": selected_family_counts,
+        "selected_family_outer_fold_counts": fold_counts,
+        "reported_bootstrap_intervals_95_percent": {
+            name: [round(float(value), 4) for value in interval[name]]
+            for name in (
+                "component_weighted_balanced_accuracy",
+                "accuracy",
+                "macro_f1",
+                "pathogenic_recall",
+                "benign_recall",
+            )
+        },
+        "reported_same_record_comparisons": {
+            "v9_1_fully_nested": comparison("selected_v9_1"),
+            "original_v9": comparison("original_v9"),
+            "frozen_v8": comparison("frozen_v8"),
+            "frozen_v7": comparison("frozen_v7"),
+        },
+        "reported_paired_intervals": {
+            "v9_1_minus_original_v9": [
+                round(float(value), 4) for value in paired["original_v9"]
+            ],
+            "v9_1_minus_frozen_v8": [
+                round(float(value), 4) for value in paired["frozen_v8"]
+            ],
+        },
+        "interpretation": V91_INTERPRETATION,
+        "no_clear_superiority": True,
+        "number_training_records": 10818,
+        "number_validation_records": 1000,
+        "number_test_records": 0,
+    }
+
+
 def _authenticate_trial(trial_dir: Path) -> dict[str, Any]:
     if sha256_file(trial_dir / "run_manifest.json") != EXPECTED_TRIAL_MANIFEST_SHA256:
         raise V91Error(
@@ -151,6 +262,75 @@ def _family_metrics_from_trial(path: Path) -> dict[str, dict[str, float]]:
         str(row["candidate"]): {field: float(row[field]) for field in fields}
         for _, row in frame.iterrows()
     }
+
+
+def freeze_existing_v9_1_registry(root: Path) -> dict[str, Any]:
+    """Add candidate locks without refitting or changing V8 or original V9."""
+    registry_dir = root / "outputs/model_registry"
+    if sha256_file(registry_dir / "model_v8.json") != EXPECTED_V8_REGISTRY_SHA256:
+        raise V91Error("The frozen V8 registry changed; refusing V9.1 metadata update.")
+    if (
+        sha256_file(registry_dir / "model_v9_original.json")
+        != EXPECTED_ORIGINAL_V9_REGISTRY_SHA256
+    ):
+        raise V91Error(
+            "The frozen original V9 registry changed; refusing V9.1 metadata update."
+        )
+
+    output_dir = root / "outputs/v9_1_development"
+    if sha256_file(output_dir / "model.joblib") != EXPECTED_V91_MODEL_SHA256:
+        raise V91Error("The frozen V9.1 candidate artifact changed.")
+    manifest = _load_json(output_dir / "run_manifest.json")
+    if (
+        manifest.get("status") != "v9_1_internal_development_complete_fully_nested"
+        or manifest.get("official_v9_1_model") is not False
+        or manifest.get("final_test_evaluated") is not False
+    ):
+        raise V91Error("The existing V9.1 evidence has an invalid lock state.")
+    if set(manifest.get("output_hashes", {})) != EXPECTED_TRIAL_OUTPUTS:
+        raise V91Error("The existing V9.1 evidence inventory is incomplete.")
+    for filename, expected_hash in manifest["output_hashes"].items():
+        path = output_dir / filename
+        if (
+            not path.is_file()
+            or path.is_symlink()
+            or sha256_file(path) != expected_hash
+        ):
+            raise V91Error(f"Existing V9.1 evidence changed: {filename}")
+    registry = _load_json(output_dir / "model_registry.json")
+    bootstrap = _load_json(output_dir / "bootstrap_intervals.json")
+    with (output_dir / "same_record_comparisons.csv").open(
+        encoding="utf-8", newline=""
+    ) as handle:
+        comparison_rows = list(csv.DictReader(handle))
+    registry.update(
+        _reported_candidate_fields(
+            registry["metrics"],
+            bootstrap,
+            comparison_rows,
+            manifest["outer_selected_family_counts"],
+        )
+    )
+    _write_json(output_dir / "model_registry.json", registry)
+    _write_json(registry_dir / "model_v9_1.json", registry)
+
+    manifest["implementation_hashes"]["src/variant_time_machine/v9_1_finalize.py"] = (
+        ORIGINAL_V91_FINALIZER_SHA256
+    )
+    manifest["metadata_update_implementation_hashes"] = {
+        "scripts/freeze_v9_1_candidate.py": sha256_file(
+            root / "scripts/freeze_v9_1_candidate.py"
+        ),
+        "src/variant_time_machine/v9_1_finalize.py": sha256_file(
+            root / "src/variant_time_machine/v9_1_finalize.py"
+        ),
+    }
+    manifest["output_hashes"]["model_registry.json"] = sha256_file(
+        output_dir / "model_registry.json"
+    )
+    _write_json(output_dir / "run_manifest.json", manifest)
+    _write_json(root / "outputs/evaluations/v9_1_run_manifest.json", manifest)
+    return registry
 
 
 def finalize_v9_1_trial(
@@ -593,15 +773,14 @@ def finalize_v9_1_trial(
             row for row in comparison_rows if row["model"] == "original_v9"
         )
         v8_metrics = next(row for row in comparison_rows if row["model"] == "frozen_v8")
+        selected_family_counts = dict(Counter(selected_family_by_index.tolist()))
         registry = {
             "schema_version": 1,
             "model_id": "V9.1-development",
             "name": "V9.1 internal-development candidate",
             "effective_status": "selected_internal_validation_no_final_test",
-            "official_model": False,
             "official_v9_1_model": False,
             "final_test_available": False,
-            "final_test_evaluated": False,
             "model_type": final_family,
             "selected_configuration": final_spec.identifier,
             "feature_set": "all_allowed_non_leaky",
@@ -678,6 +857,12 @@ def finalize_v9_1_trial(
                 "The protocol has a disclosed prepublication revision history.",
                 "The serialized full-data pipeline has no test metrics.",
             ],
+            **_reported_candidate_fields(
+                selected_metrics,
+                bootstrap,
+                comparison_rows,
+                selected_family_counts,
+            ),
         }
         _write_json(working / "model_registry.json", registry)
         prediction_rows = []
@@ -733,9 +918,7 @@ def finalize_v9_1_trial(
             "full_development_selected_family": final_family,
             "full_development_selected_configuration": final_spec.identifier,
             "validation_estimate": "nested_family_selection_procedure",
-            "outer_selected_family_counts": dict(
-                Counter(selected_family_by_index.tolist())
-            ),
+            "outer_selected_family_counts": selected_family_counts,
             "official_v9_1_model": False,
             "final_test_available": False,
             "final_test_evaluated": False,

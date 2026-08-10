@@ -14,8 +14,8 @@
       <div class="header-grid">
         <div>
           <p class="eyebrow">Research overview</p>
-          <h1>Overview</h1>
-          <p class="subtitle">Start with the explainable 2022-to-2024 cohort, then follow the stricter validation sequence through V8.</p>
+          <h1>Learn the Dashboard</h1>
+          <p class="subtitle">Start with the historical question, then learn why V8 and V9.1 answer different stages of the evidence.</p>
         </div>
         <div class="milestone-card">
           <span>Recommended first action</span>
@@ -53,6 +53,25 @@
         <div class="section-heading"><div><p class="section-number">Core explainable baseline</p><h2 id="baseline-overview-title">Resolved Direction V2 Results</h2></div><a class="text-link" href="/prediction_results.html">Open complete results</a></div>
         <dl id="overview-baseline" class="prediction-summary-grid"><div><dt>Status</dt><dd>Loading...</dd></div></dl>
         <p class="plain-language-note">This baseline excludes records that stayed uncertain. It asks only which direction a safely matched resolved record took. For the later V1-V8 validation sequence and its stricter boundaries, open <a href="/model_versions.html">Models</a>.</p>
+      </section>
+
+      <section id="model-terms" class="panel" aria-labelledby="model-terms-title">
+        <p class="section-number">Learn the dashboard</p>
+        <h2 id="model-terms-title">Why Can a Lower-Accuracy Model Still Matter?</h2>
+        <p class="large-explanation">V9.1 got fewer total predictions right than V8, but it missed fewer pathogenic-direction cases. That may be useful if the research cares more about catching pathogenic-direction movement, but it also created more false alarms. This is a tradeoff.</p>
+        <dl class="term-guide">
+          <div><dt>False positive</dt><dd>A false alarm: the model predicted pathogenic direction, but the record later moved benign direction. V8 had 74; V9.1 had 106.</dd></div>
+          <div><dt>False negative</dt><dd>A missed pathogenic-direction case: the model predicted benign direction, but the record later moved pathogenic direction. V8 had 31; V9.1 had 19.</dd></div>
+          <div><dt>Pathogenic recall</dt><dd>The share of later pathogenic-direction cases caught. V8 reached 83.33%; V9.1 reached 89.78%.</dd></div>
+          <div><dt>Benign recall</dt><dd>The share of later benign-direction cases caught. V8 reached 90.91%; V9.1 reached 86.98%.</dd></div>
+          <div><dt>Balanced accuracy</dt><dd>The average of benign and pathogenic recall, so the larger class cannot dominate the score. V8 reached 87.12%; V9.1 reached 88.38%.</dd></div>
+          <div><dt>Macro F1</dt><dd>The average class-specific F1 score, balancing precision and recall for both directions. V8 reached 84.04%; V9.1 reached 82.33%.</dd></div>
+          <div><dt>Development estimate</dt><dd>A score used while comparing and choosing methods. V9.1's estimate is fully nested, but it still uses labels opened during earlier analysis.</dd></div>
+          <div><dt>Opened labels</dt><dd>Outcomes that researchers or code have already inspected. Once opened, they cannot honestly serve as a fresh final exam for later model choices.</dd></div>
+          <div><dt>Sealed test</dt><dd>A test whose membership and labels remain hidden until the model, features, threshold, and predictions are frozen.</dd></div>
+          <div><dt>Final validation</dt><dd>The one-time evaluation on genuinely unopened later data. Variant Time Machine has not completed this step for V9.1.</dd></div>
+        </dl>
+        <p><a class="button-link" href="/v9_tradeoff.html">See V8 vs V9.1 side by side</a></p>
       </section>
 
       <section class="panel" aria-labelledby="workflow-title">

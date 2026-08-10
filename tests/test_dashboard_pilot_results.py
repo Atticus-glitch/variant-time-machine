@@ -162,8 +162,8 @@ def test_main_progress_detects_result_and_batch_output_bandwidth(
     assert progress["pilot_results_file_created"] is True
     assert progress["pilot_output_bandwidth_bytes"] == 9876
     assert payload["next_tasks"] == [
-        "Train AI Holdout V4 without opening its hidden 100 records.",
-        "Review the unchanged basic predictor as a comparison baseline.",
-        "Test the trained AI once from the Prediction Results page.",
+        "Freeze predictor-only July 2026 candidates and V9.1 predictions.",
+        "Review the sealed-final-test protocol before any later download.",
+        "Wait for a genuinely later unopened official ClinVar snapshot.",
     ]
     assert str(root / "pilot_results.csv") in payload["system"]["files_created"]

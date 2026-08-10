@@ -87,6 +87,10 @@ from variant_time_machine.config import (  # noqa: E402
     VCV_HISTORY_DIR,
 )
 from variant_time_machine.download import download_clinvar_release  # noqa: E402
+from variant_time_machine.final_validation import (  # noqa: E402
+    FinalValidationError,
+    final_validation_status,
+)
 from variant_time_machine.historical_dataset import (  # noqa: E402
     historical_download_plan,
     validate_download_preflight,
@@ -664,6 +668,7 @@ def create_app(test_config: dict[str, Any] | None = None) -> Flask:
             PROJECT_ROOT / "data" / "processed" / "v9" / "v9_dataset_manifest.json"
         ),
         V9_1_DEVELOPMENT_DIR=PROJECT_ROOT / "outputs" / "v9_1_development",
+        FINAL_VALIDATION_ROOT=PROJECT_ROOT,
         V8_DOWNLOADS={
             "v8_public_summary.json": PROJECT_ROOT
             / "outputs"
@@ -1114,6 +1119,15 @@ def create_app(test_config: dict[str, Any] | None = None) -> Flask:
         }
 
     def dynamic_next_tasks(progress: dict[str, object]) -> tuple[str, ...]:
+        if (
+            Path(app.config["FINAL_VALIDATION_ROOT"])
+            / "outputs/final_validation/v9_1_candidate_manifest.json"
+        ).is_file():
+            return (
+                "Freeze predictor-only July 2026 candidates and V9.1 predictions.",
+                "Review the sealed-final-test protocol before any later download.",
+                "Wait for a genuinely later unopened official ClinVar snapshot.",
+            )
         v5_summary = ai_holdout_v5_summary(
             Path(app.config["AI_HOLDOUT_V5_RESULTS_DIR"])
         )
@@ -1632,6 +1646,10 @@ def create_app(test_config: dict[str, Any] | None = None) -> Flask:
     def v9_results_page():
         return send_from_directory(Path(__file__).parent, "v9_results.html")
 
+    @app.get("/v9_tradeoff.html")
+    def v9_tradeoff_page():
+        return send_from_directory(Path(__file__).parent, "v9_tradeoff.html")
+
     @app.get("/v9_explorer.html")
     def v9_explorer_page():
         return send_from_directory(Path(__file__).parent, "v9_explorer.html")
@@ -1732,6 +1750,8 @@ def create_app(test_config: dict[str, Any] | None = None) -> Flask:
         for relative, expected_hash in manifest.get(
             "implementation_hashes", {}
         ).items():
+            if relative in manifest.get("metadata_update_implementation_hashes", {}):
+                continue
             path = PROJECT_ROOT / relative
             if (
                 not path.is_file()
@@ -1818,6 +1838,8 @@ def create_app(test_config: dict[str, Any] | None = None) -> Flask:
         for relative, expected_hash in manifest.get(
             "implementation_hashes", {}
         ).items():
+            if relative in manifest.get("metadata_update_implementation_hashes", {}):
+                continue
             path = PROJECT_ROOT / relative
             if (
                 not path.is_file()
@@ -1825,6 +1847,18 @@ def create_app(test_config: dict[str, Any] | None = None) -> Flask:
                 or sha256_file(path) != expected_hash
             ):
                 raise V8PresentationError(f"V9.1 implementation changed: {relative}.")
+        for relative, expected_hash in manifest.get(
+            "metadata_update_implementation_hashes", {}
+        ).items():
+            path = PROJECT_ROOT / relative
+            if (
+                not path.is_file()
+                or path.is_symlink()
+                or sha256_file(path) != expected_hash
+            ):
+                raise V8PresentationError(
+                    f"V9.1 metadata implementation changed: {relative}."
+                )
         return output_dir, manifest
 
     def read_csv_rows(path: Path) -> list[dict[str, str]]:
@@ -1964,6 +1998,47 @@ def create_app(test_config: dict[str, Any] | None = None) -> Flask:
         except (OSError, json.JSONDecodeError, V8PresentationError) as exc:
             return jsonify({"error": f"V9.1 download unavailable: {exc}"}), 503
         return send_from_directory(output_dir, filename, as_attachment=True)
+
+    @app.get("/api/v9-1/figure/<filename>")
+    def api_v9_1_figure(filename: str):
+        allowed = {
+            "v9_1_bootstrap_intervals.png",
+            "v9_1_development_vs_final_status.png",
+            "v9_1_false_negatives.png",
+            "v9_1_false_positives.png",
+            "v9_1_feature_ablation.png",
+            "v9_1_model_version_timeline.png",
+            "v9_1_v8_confusion_matrices.png",
+        }
+        if filename not in allowed:
+            return jsonify({"error": "Unknown V9.1 figure."}), 404
+        try:
+            load_v9_1_bundle()
+            figure_manifest = load_json_object(
+                PROJECT_ROOT / "outputs/figures/v9_1_figure_manifest.json"
+            )
+            for relative, expected_hash in figure_manifest["source_hashes"].items():
+                if sha256_file(PROJECT_ROOT / relative) != expected_hash:
+                    raise V8PresentationError(
+                        f"V9.1 figure source changed: {relative}."
+                    )
+        except (OSError, json.JSONDecodeError, V8PresentationError) as exc:
+            return jsonify({"error": f"V9.1 figure unavailable: {exc}"}), 503
+        path = PROJECT_ROOT / "outputs/figures" / filename
+        if not path.is_file() or path.is_symlink():
+            return jsonify({"error": "V9.1 figure unavailable."}), 404
+        if sha256_file(path) != figure_manifest["figure_hashes"].get(filename):
+            return jsonify({"error": "V9.1 figure hash mismatch."}), 409
+        return send_file(path)
+
+    @app.get("/api/final-validation/status")
+    def api_final_validation_status():
+        try:
+            return jsonify(
+                final_validation_status(Path(app.config["FINAL_VALIDATION_ROOT"]))
+            )
+        except (OSError, json.JSONDecodeError, FinalValidationError) as exc:
+            return jsonify({"error": f"Final-validation status invalid: {exc}"}), 503
 
     @app.get("/api/v9/download/<filename>")
     def api_v9_download(filename: str):
@@ -2623,8 +2698,8 @@ def create_app(test_config: dict[str, Any] | None = None) -> Flask:
                 None,
             )
             model_validation = {
-                "project_stage": "V8 Results and Manual Review",
-                "latest_model_version": model_dashboard["latest_model_version"],
+                "project_stage": "Final Validation Planning",
+                "latest_model_version": "V9.1 (internal candidate; not final)",
                 "best_validated_model": model_dashboard["best_validated_model"],
                 "v4": model_index.get("V4"),
                 "v5": model_index.get("V5"),
@@ -2643,8 +2718,8 @@ def create_app(test_config: dict[str, Any] | None = None) -> Flask:
                     "V8": 1000,
                 },
                 "next_required_validation_step": (
-                    "Review V8 errors and calibration, then replicate on a genuinely "
-                    "later untouched snapshot without changing the reported V8 result."
+                    "Freeze predictor-only V9.1 candidates and predictions, then wait "
+                    "for a genuinely later unopened ClinVar snapshot."
                 ),
                 "upcoming_deadline": next_milestone,
                 "github_status": (
@@ -2659,12 +2734,14 @@ def create_app(test_config: dict[str, Any] | None = None) -> Flask:
                     "V8 exceeded same-record V7 balanced accuracy by 0.4524 points, "
                     "but the component-bootstrap interval includes zero.",
                     "Scores across different cohorts are not paired improvements.",
+                    "V9.1 is development-only; its 1,000 labels were already opened.",
+                    "V9.1 did not clearly beat V8; both paired intervals cross zero.",
                     "Preliminary research result; not medical advice or clinical use.",
                 ],
             }
         except (OSError, RegistryError, json.JSONDecodeError):
             model_validation = {
-                "project_stage": "V8 Results and Manual Review",
+                "project_stage": "Final Validation Planning",
                 "available": False,
                 "warnings": ["Model registry is unavailable."],
             }
@@ -2672,7 +2749,7 @@ def create_app(test_config: dict[str, Any] | None = None) -> Flask:
             {
                 "project_name": "Variant Time Machine",
                 "project_explanation": PROJECT_EXPLANATION,
-                "current_milestone": "V8 Results and Manual Review",
+                "current_milestone": "Final Validation Planning",
                 "folders": FOLDER_GUIDE,
                 "next_tasks": dynamic_next_tasks(progress),
                 "research_progress": progress,

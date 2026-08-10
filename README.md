@@ -23,6 +23,8 @@ The project now has indexed January 2022 and January 2024 ClinVar summary snapsh
 | V6 | New groups excluded before V6 fitting | 1,000 | 75.6% | 74.4% | 77.6% | 71.1% |
 | V7 | Jan. 2024 predictions, July 2026 answers | 1,000 | 78.5% | 79.1% | 78.1% | 80.0% |
 | V8 | Component-disjoint retrospective July 2026 test | 1,000 | 89.5% | 87.1212% | 90.91% | 83.33% |
+| Original V9 | Opened-label exploratory nested OOF estimate | 1,000 | 86.0% | 85.80% | 86.12% | 85.48% |
+| V9.1 | Opened-label fully nested internal-development estimate | 1,000 | 87.5% | 88.38% | 86.98% | 89.78% |
 
 V6 was scientifically strict but left only 2,518 training records. Its error analysis showed that 214 of 244 mistakes were missense variants. V7 used all 8,818 permitted development records, selected shallow gradient boosting by grouped cross-validation, calibrated only from out-of-fold predictions, and sealed 761,235 January 2024 predictions before downloading the July 2026 answer archive. The final 1,000 Variation IDs had zero development overlap. V7 reached 79.1% balanced accuracy and 80.0% pathogenic recall. Its raw accuracy did not beat the 80.5% majority-benign baseline, whose balanced accuracy was only 50%; the result is about class discrimination, not a larger headline number.
 
@@ -39,9 +41,22 @@ had already been accessed for V7, and V8 membership is reconstructible from the
 published salt and archive. Its component/class weighting, within-family tie-break, and
 out-of-fold reuse caveats remain explicit. See the [full comparison](research/model-v4-v5-comparison.md), [V7 report](research/ai-temporal-v7-results.md), and [V8 report](research/ai-temporal-v8-results.md).
 
+Original V9 is preserved even though it scored lower than V8. V9.1 is the strongest
+internal-development candidate: on the same 1,000 opened rows it reduced false negatives
+from 31 to 19 and raised pathogenic recall, but false positives increased from 74 to 106
+and raw accuracy fell from 89.5% to 87.5%. Its paired interval against V8 crosses zero.
+V8 therefore remains the strongest frozen retrospective-looking result; V9.1 is not an
+official final model and has no independent final-test score.
+
+No unopened local cohort is available. The next scientific stage is **Final Validation
+Planning**: freeze predictor-only candidates and predictions, then wait for a genuinely
+later official ClinVar snapshot. See the [data plan](research/final-validation-data-plan.md),
+[sealed protocol](research/sealed-final-test-protocol.md), and
+[strongest truthful claim](research/strongest-truthful-claim.md).
+
 ## Research Workflow
 
-1. Open **Model Versions** and review the frozen V1-V8 records, leakage audits, baselines, and provenance warnings.
+1. Open **Model Versions** and review the frozen V1-V9.1 records, leakage audits, baselines, and provenance warnings.
 2. Use **Prediction Explorer** to review wrong high-confidence V4-V8 predictions before easy correct examples.
 3. Inspect every older-snapshot feature, warning, prediction, probability, and newer answer label.
 4. Confirm Variation and Allele IDs, germline scope, conditions, and official ClinVar context.
@@ -200,13 +215,15 @@ The command-line workflow confirms the small API request and asks again before s
 
 ## Current Milestone
 
-Review V8's errors and calibration, especially the missense subset, and precommit any replication before changing the reported model.
+**Final Validation Planning.** Preserve V8 as the strongest frozen retrospective-looking
+result and V9.1 as the strongest internal-development candidate. Do not tune another
+model against the opened 1,000 labels.
 
-V8's 1,000 records had zero development ID/component and V7-test-ID overlap, but the
-outcome-selected design still cannot predict whether resolution will happen. This is
-membership-hidden retrospective evidence with reconstructible membership, not
-prospective or clinical validation. The paired uncertainty does not establish that V8
-is superior to V7.
+The next implementation step is a predictor-only July 2026 candidate builder, a complete
+prior-ID/component exclusion ledger, and a one-time evaluator that is frozen and pushed
+before later labels are accessed. Then wait for a genuinely later official ClinVar
+snapshot, obtain dashboard approval for the transfer, seal predictions, and evaluate
+once. Until that data and evaluator exist, final validation remains pending.
 
 ## Reproducibility
 

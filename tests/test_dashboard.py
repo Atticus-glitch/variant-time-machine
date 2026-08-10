@@ -48,10 +48,10 @@ def test_dashboard_homepage_and_assets_load(client: FlaskClient) -> None:
     page = response.get_data(as_text=True)
     assert "Variant Time Machine" in page
     assert "Project Status" in page
-    assert "V9 Dataset Preparation" in page
-    assert "V8 Review and V9 Dataset Preparation" in page
-    assert "Best current retrospective model" in page
-    assert "V8 is not clearly superior to V7" in page
+    assert "Final Validation Planning" in page
+    assert "V8 Frozen Result and V9.1 Candidate" in page
+    assert "Best frozen retrospective-looking result" in page
+    assert "Do not claim V9.1 clearly beats V8" in page
     assert "Project Progress" in page
     assert "Live ClinVar Connection" in page
     assert "Fake Example Dataset" in page
@@ -78,8 +78,8 @@ def test_dashboard_homepage_and_assets_load(client: FlaskClient) -> None:
     assert client.get("/static/v8_review.js").status_code == 200
     assert client.get("/static/v9_status.js").status_code == 200
     app_script = client.get("/static/app.js").get_data(as_text=True)
-    assert 'fetchJson("/api/v9/dataset-summary").catch' in app_script
-    assert "Preparation unavailable" in app_script
+    assert 'fetchJson("/api/v9-1/summary")' in app_script
+    assert 'fetchJson("/api/final-validation/status")' in app_script
     lookup_page = client.get("/variant_lookup.html")
     assert lookup_page.status_code == 200
     assert "Current Lookup" in lookup_page.get_data(as_text=True)
@@ -99,6 +99,7 @@ def test_dashboard_homepage_and_assets_load(client: FlaskClient) -> None:
         "/v9_dataset.html",
         "/v9_training.html",
         "/v9_results.html",
+        "/v9_tradeoff.html",
         "/v9_explorer.html",
     ):
         assert client.get(route).status_code == 200
@@ -294,7 +295,7 @@ def test_status_endpoint_reports_system_and_latest_notes(client: FlaskClient) ->
     assert response.status_code == 200
     payload = response.get_json()
     assert payload["project_name"] == "Variant Time Machine"
-    assert payload["current_milestone"] == "V8 Results and Manual Review"
+    assert payload["current_milestone"] == "Final Validation Planning"
     assert "uncertain genetic variant" in payload["project_explanation"]
     assert len(payload["folders"]) == 8
     assert len(payload["next_tasks"]) == 3
@@ -340,7 +341,9 @@ def test_status_endpoint_reports_system_and_latest_notes(client: FlaskClient) ->
     assert payload["clue_score_baseline"]["formula_version"] == (
         "Resolved Direction V2"
     )
-    assert payload["model_validation"]["latest_model_version"] == "V8"
+    assert payload["model_validation"]["latest_model_version"] == (
+        "V9.1 (internal candidate; not final)"
+    )
     assert payload["model_validation"]["v8"]["balanced_accuracy"] == pytest.approx(
         0.871212
     )

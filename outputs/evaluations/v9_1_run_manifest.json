@@ -29,6 +29,10 @@
     "src/variant_time_machine/v9_1_finalize.py": "8b146030cccf2cbc42458320e0081b7467ab481007af0783b38bab698e898916",
     "src/variant_time_machine/v9_exploratory.py": "0011a265174a4471e8567ddf11c34b4a0f8a487563a7e1e45eb65f5d75566e16"
   },
+  "metadata_update_implementation_hashes": {
+    "scripts/freeze_v9_1_candidate.py": "ad9875c33513451fa8a705180411b4bca476b7ae00dd363f557aac344eea2570",
+    "src/variant_time_machine/v9_1_finalize.py": "d54cbbf1b8bd68fe3bd98c2a0d8b72cd6010ee3a1e54c14291f649a38f1bee78"
+  },
   "official_v9_1_model": false,
   "outer_selected_family_counts": {
     "extra_trees": 800,
@@ -42,7 +46,7 @@
     "feature_ablation.csv": "e4d178a3bf5f8668e496f6515d9e9a02e6a6d6f471dea0c961e25ddc4860adf8",
     "feature_audit.json": "477717fa7aeb04447edcd53fee54c35dc5d706441839d5cef4a6dcfbbe9a9e87",
     "model.joblib": "0d7a19a6289041daf79e56e7e407aa735d691742f01537ef64efbcb937533c13",
-    "model_registry.json": "598cac1297f29dca0b242d23565d2a1c72d431e46cab15ba1b1e0444eb4627f3",
+    "model_registry.json": "c65cb451b114304744768d03a39bb2d299773a7aeb3953b7e1fe5705b69e2625",
     "oof_predictions.csv": "2f19179d5d40bf0f1c16bd683fd32f85d051601ee76eebb51589537f6dbe280c",
     "same_record_comparisons.csv": "b6048212f6ce3ff40735da1c3b04a8a296625ac3bb60615f8761acdde779ac21",
     "threshold_selection.json": "28e9e39391da6d293245fbab1c325a2577328d6d75ea4e455de3d98b48633c9d"

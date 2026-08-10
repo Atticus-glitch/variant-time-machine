@@ -1,0 +1,62 @@
+{
+  "allowed_use": "candidate for future sealed validation",
+  "artifact_path": "outputs/v9_1_development/model.joblib",
+  "artifact_sha256": "0d7a19a6289041daf79e56e7e407aa735d691742f01537ef64efbcb937533c13",
+  "candidate_model_name": "V9.1",
+  "completion_gate": {
+    "candidate_membership_hash_required": true,
+    "externally_pinned_prediction_commitment_required": true,
+    "final_evaluator_implemented": false,
+    "final_metrics_required": true,
+    "one_evaluation_only": true,
+    "prediction_commitment_required_before_labels": true,
+    "prior_exclusion_ledger_hash_required": true,
+    "protocol_path": "research/sealed-final-test-protocol.md",
+    "unlabeled_features_hash_required": true
+  },
+  "feature_list_path": "outputs/leakage_audits/v9_1_feature_audit.json",
+  "final_test_evaluated": false,
+  "frozen_file_hashes": {
+    "completion_validator": {
+      "path": "src/variant_time_machine/final_validation.py",
+      "sha256": "9c3c727a38c9375bb2ea44d8b3bb1dcd36acab823c9d84ea5d12e2e77858fec7"
+    },
+    "feature_list": {
+      "path": "outputs/leakage_audits/v9_1_feature_audit.json",
+      "sha256": "477717fa7aeb04447edcd53fee54c35dc5d706441839d5cef4a6dcfbbe9a9e87"
+    },
+    "model_registry": {
+      "path": "outputs/model_registry/model_v9_1.json",
+      "sha256": "c65cb451b114304744768d03a39bb2d299773a7aeb3953b7e1fe5705b69e2625"
+    },
+    "preprocessing": {
+      "path": "src/variant_time_machine/ai_temporal_v8.py",
+      "sha256": "bc309f548a18cdf70d442e2c398ae61516a31b862253c5781ea399e72e9351bb"
+    },
+    "sealed_protocol": {
+      "path": "research/sealed-final-test-protocol.md",
+      "sha256": "ea9dce7f8a59c77b67be1ec631602d127cadbdbab4296840d3f1ac21ff672983"
+    },
+    "threshold_selection": {
+      "path": "outputs/v9_1_development/threshold_selection.json",
+      "sha256": "28e9e39391da6d293245fbab1c325a2577328d6d75ea4e455de3d98b48633c9d"
+    }
+  },
+  "labels_previously_opened_for_development": true,
+  "model_registry_path": "outputs/model_registry/model_v9_1.json",
+  "not_allowed_use": [
+    "clinical prediction",
+    "final claim",
+    "medical interpretation"
+  ],
+  "official_model": false,
+  "prediction_commitment_path": "outputs/final_validation/v9_1_prediction_commitment.json",
+  "preprocessing_path": "src/variant_time_machine/ai_temporal_v8.py",
+  "reported_safety_threshold": 0.37,
+  "reported_threshold": 0.5,
+  "safety_threshold": 0.3699999999999999,
+  "safety_threshold_use": "report-only",
+  "schema_version": 2,
+  "status": "frozen_candidate_pending_final_validation",
+  "threshold": 0.4999999999999998
+}

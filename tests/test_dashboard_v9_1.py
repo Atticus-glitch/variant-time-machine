@@ -48,8 +48,77 @@ def test_v9_1_pages_and_safe_downloads_load(client: FlaskClient) -> None:
     explorer = client.get("/v9_explorer.html").get_data(as_text=True)
     assert "V9.1 Model Search" in training
     assert "Why Original V9 Scored Lower" in training
-    assert "V9.1 Internal Results" in results
-    assert "does not fairly beat V8" in results
+    tradeoff = client.get("/v9_tradeoff.html").get_data(as_text=True)
+    assert "V9.1 Development Result" in results
+    assert "What V9.1 improved" in results
+    assert "V8 false negatives" in results and ">31<" in results
+    assert "V9.1 false negatives" in results and ">19<" in results
+    assert "V8 vs V9.1 Tradeoff" in tradeoff
+    assert "V9.1 is not simply better or worse" in tradeoff
+    assert "cannot honestly claim V9.1 clearly beat V8 overall" in tradeoff
     assert 'id="v9-1-case-rows"' in explorer
     assert client.get("/api/v9-1/download/run_manifest.json").status_code == 200
     assert client.get("/api/v9-1/download/model.joblib").status_code == 404
+    assert client.get("/api/v9-1/figure/v9_1_false_negatives.png").status_code == 200
+
+
+def test_final_validation_is_pending_and_homepage_is_honest(
+    client: FlaskClient,
+) -> None:
+    response = client.get("/api/final-validation/status")
+    assert response.status_code == 200
+    payload = response.get_json()
+    assert payload["status"] == "pending_no_unopened_test"
+    assert payload["final_test_evaluated"] is False
+    assert payload["official_model"] is False
+    assert payload["headline"] == (
+        "Final validation pending — no unopened final test set available yet."
+    )
+
+    homepage = client.get("/").get_data(as_text=True)
+    assert "V8 accuracy" in homepage and "89.5%" in homepage
+    assert "V9.1 accuracy" in homepage and "87.5%" in homepage
+    assert "V8 false negatives" in homepage and ">31<" in homepage
+    assert "V9.1 false negatives" in homepage and ">19<" in homepage
+    assert "Independent final test" in homepage
+    assert "V9.1 is development-only" in homepage
+
+
+def test_dashboard_copy_has_no_rendering_placeholders_or_false_claims(
+    client: FlaskClient,
+) -> None:
+    routes = (
+        "/",
+        "/overview.html",
+        "/v9_results.html",
+        "/v9_tradeoff.html",
+        "/v9_training.html",
+        "/v9_explorer.html",
+    )
+    combined = "\n".join(client.get(route).get_data(as_text=True) for route in routes)
+    for broken in ("[object Object]", ">undefined<", ">NaN<"):
+        assert broken not in combined
+    assert "V9.1 is the official final model" not in combined
+    assert "<h2>V9.1 Clearly Beat V8" not in combined
+    assert "cannot honestly claim V9.1 clearly beat V8 overall" in combined
+    assert "clinically validated" not in combined.casefold()
+
+
+def test_learn_page_explains_tradeoff_and_validation_terms(
+    client: FlaskClient,
+) -> None:
+    page = client.get("/overview.html").get_data(as_text=True)
+    assert "Why Can a Lower-Accuracy Model Still Matter?" in page
+    for term in (
+        "False positive",
+        "False negative",
+        "Pathogenic recall",
+        "Benign recall",
+        "Balanced accuracy",
+        "Macro F1",
+        "Development estimate",
+        "Opened labels",
+        "Sealed test",
+        "Final validation",
+    ):
+        assert term in page

@@ -1,41 +1,30 @@
-# Strongest Truthful V8 Claim
+# Strongest Truthful Claim
 
-## One-Sentence Claim
+## Short Version
 
-On the sealed 1,000-record gene-component-disjoint retrospective temporal test, V8 recorded 89.5% accuracy and 87.12% balanced accuracy.
+V9.1 improved pathogenic recall in internal development, but no unopened final validation has been completed.
 
-## Claim Close to User Wording
+## Medium Version
 
-Using only information recorded in the January 2024 ClinVar snapshot, the independently built V8 model predicted whether 1,000 variants then classified as uncertain later moved toward a benign or pathogenic aggregate classification in the July 2026 snapshot. On this sealed, retrospective test, whose Variation IDs and predictor-time gene components did not overlap the development ledger, V8 recorded 89.5% accuracy, 87.12% balanced accuracy, 90.91% benign recall, and 83.33% pathogenic recall (`TN 740, FP 74, FN 31, TP 155`).
+Variant Time Machine built historical ClinVar VUS reclassification datasets and tested multiple leakage-audited models. V9.1 achieved 88.38% balanced accuracy and 89.78% pathogenic recall in a fully nested internal-development estimate on 1,000 previously opened records, reducing false negatives compared with V8. However, because the labels were already opened during prior analysis and paired intervals with V8 cross zero, V9.1 is not an independent final validation result.
 
-## What This Does Not Mean
+## Judge/Mentor Version
 
-- It does not predict whether a VUS will resolve; the test included only records with a clear later benign- or pathogenic-direction outcome.
-- It does not determine whether a variant is medically harmful or harmless.
-- It is not diagnosis, clinical validation, medical advice, or evidence for clinical use.
-- It does not establish condition-specific truth; ClinVar aggregate classifications can combine submissions, conditions, and evidence.
-- Gene-component disjointness addresses one project-defined leakage risk. It does not prove biological independence or generalization to unrelated future data.
-- It does not show that V8 is superior to V7. On the same records, the paired V8-minus-V7 balanced-accuracy interval crossed zero.
-- "Independently built" describes who built the project. It does not mean independently validated.
+Variant Time Machine uses historical ClinVar snapshots to ask whether information available when a record was classified as a variant of uncertain significance can predict the direction of a later clear aggregate classification. V8 remains the strongest frozen retrospective-looking result, with 89.5% accuracy on its 1,000-row evaluation, while V9.1 is the strongest internal-development candidate. V9.1 raised pathogenic recall from V8's 83.33% to 89.78% and reduced false negatives from 31 to 19, but accuracy fell to 87.5% and false positives rose from 74 to 106. The paired interval against V8 crosses zero, and the labels had already been opened, so final sealed validation on genuinely unopened later data is still pending. This is retrospective research, not medical advice or clinical validation.
 
-## Wording to Avoid
+## Original V9 Context
 
-- "V8 predicts which uncertain variants are pathogenic."
-- "V8 diagnoses genetic disease" or "can guide patient care."
-- "V8 is 89.5% clinically accurate."
-- "V8 predicts VUS resolution."
-- "V8 generalizes to unseen genes" or "is gene-independent."
-- "V8 outperforms V7" or "is better than existing methods."
-- "Prospective validation," "external validation," or "independent validation."
-- "Ground truth" for the later aggregate ClinVar classification.
+Original V9 is preserved and scored lower than V8. Lower performance after manual-review or cleaner-dataset work can sometimes reflect a harder or differently constructed cohort rather than simple model failure. In this specific run, however, no human-reviewed clean labels were available: original V9 used the same 1,000 opened V8 rows with unchanged labels. Its lower score is reported rather than hidden.
 
-## Caveats That Must Travel With the Claim
+## One-Sentence Takeaway
 
-- The 1,000 records were selected from January 2024 VUS records that had a safely matched, clear aggregate direction by July 2026; the result is conditional on that outcome-selected cohort.
-- The test spans 559 predictor-time gene components, so it is not 1,000 independent gene samples.
-- The July 2026 archive had already been accessed for V7. V8 membership was procedurally hidden during development but is reconstructible from the published salt and archive.
-- Frozen V7 recorded 86.6688% balanced accuracy on the same records. V8's point difference was +0.4524 percentage points, with a 95% component-bootstrap interval from -2.45 to +3.31 points; no improvement is claimed.
-- Combined inverse-component and class-balanced fitting weights were not strictly equal in total per component.
-- The simplicity tie-break selected a model family but did not rank regularization strengths within that family.
-- Grouped out-of-fold labels were reused for candidate selection, calibration, and threshold selection.
-- Manual review of errors and a genuinely later untouched cohort are still needed.
+V8 remains the strongest frozen public-looking result, while V9.1 is the strongest internal-development candidate for a future sealed validation.
+
+## Required Boundaries
+
+- V9.1 is not an official final model.
+- The existing 1,000 labels cannot be reused as an independent final test.
+- V9.1 did not prove clear superiority over V8 or original V9.
+- Scores from different cohorts must not be described as direct improvements.
+- The task is conditional on records that later obtained a clear aggregate direction; it does not predict whether a VUS will resolve.
+- No model in this project is clinically validated or suitable for medical interpretation.

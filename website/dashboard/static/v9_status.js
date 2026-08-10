@@ -115,15 +115,38 @@ async function loadV91Results() {
     const confusion = payload.confusion_matrix;
     byId("v9-1-confusion").textContent = `Confusion matrix: TN ${confusion.TN}, FP ${confusion.FP}, FN ${confusion.FN}, TP ${confusion.TP}.`;
     const comparisons = byId("v9-1-comparison-rows");
+    const comparisonLabels = {
+      selected_v9_1: "V9.1 fully nested",
+      original_v9: "Original V9",
+      frozen_v8: "Frozen V8",
+      frozen_v7: "Frozen V7"
+    };
     comparisons.replaceChildren(...payload.comparisons.slice(0, 4).map((metric) => {
       const row = document.createElement("tr");
-      [metric.model.replaceAll("_", " "), metricPercent(metric.component_weighted_balanced_accuracy), metricPercent(metric.balanced_accuracy), metricPercent(metric.accuracy), metricPercent(metric.macro_f1), metricPercent(metric.pathogenic_recall), metricPercent(metric.benign_recall)].forEach((value) => { const cell = document.createElement("td"); cell.textContent = value; row.append(cell); });
+      [comparisonLabels[metric.model] || metric.model.replaceAll("_", " "), metricPercent(metric.component_weighted_balanced_accuracy), metricPercent(metric.balanced_accuracy), metricPercent(metric.accuracy), metricPercent(metric.macro_f1), metricPercent(metric.pathogenic_recall), metricPercent(metric.benign_recall)].forEach((value) => { const cell = document.createElement("td"); cell.textContent = value; row.append(cell); });
       return row;
     }));
     const intervals = payload.bootstrap.selected_v9_1_paired_component_weighted_balanced_accuracy_difference;
     byId("v9-1-interval-note").textContent = `Paired 95% intervals: V9.1 minus original V9 ${metricPercent(intervals.original_v9[0])} to ${metricPercent(intervals.original_v9[1])}; V9.1 minus frozen V8 ${metricPercent(intervals.frozen_v8[0])} to ${metricPercent(intervals.frozen_v8[1])}. Both cross zero.`;
   } catch (error) {
     status.textContent = `V9.1 results unavailable: ${error.message}`;
+  }
+}
+
+async function loadV91FinalValidation() {
+  const message = byId("v9-1-final-message");
+  if (!message) return;
+  try {
+    const response = await fetch("/api/final-validation/status", {headers: {Accept: "application/json"}});
+    const payload = await response.json();
+    if (!response.ok) throw new Error(payload.error || `Request failed (${response.status})`);
+    message.textContent = payload.headline;
+    byId("v9-1-final-header").textContent = payload.final_test_evaluated
+      ? "Independent final test: complete"
+      : "Independent final test: pending";
+    byId("v9-1-official-status").textContent = payload.official_model ? "Yes" : "No";
+  } catch (error) {
+    message.textContent = `Final-validation status unavailable: ${error.message}`;
   }
 }
 
@@ -171,4 +194,5 @@ loadV9Status();
 loadV9Exploration();
 loadV91Search();
 loadV91Results();
+loadV91FinalValidation();
 initializeV91CaseControls();

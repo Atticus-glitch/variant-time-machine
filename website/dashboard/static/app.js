@@ -180,6 +180,19 @@ function renderV9Summary(manifest) {
     : manifest.headline;
 }
 
+function renderFinalValidation(summary, v91) {
+  document.querySelector("#final-test-status").textContent =
+    summary.final_test_evaluated ? "Evaluated" : "Pending";
+  document.querySelector("#sealed-validation-status").textContent =
+    summary.status === "complete" ? "Complete" : "No unopened test";
+  document.querySelector("#final-validation-action").textContent =
+    summary.final_test_evaluated ? "Report every result" : "Freeze predictions, then wait";
+  document.querySelector("#final-validation-headline").textContent = summary.headline;
+  if (v91.manifest.official_v9_1_model !== false || v91.manifest.final_test_evaluated !== false) {
+    throw new Error("V9.1 scientific lock state is invalid");
+  }
+}
+
 function renderModelValidation(summary) {
   const list = document.querySelector("#model-validation-summary");
   const warnings = document.querySelector("#model-validation-warnings");
@@ -346,19 +359,17 @@ function renderError(error) {
 
 async function loadDashboard() {
   try {
-    const [status, progress, dataset, v8Summary, v8Queue, v9Summary] = await Promise.all([
+    const [status, progress, dataset, v91, finalValidation] = await Promise.all([
       fetchJson("/api/status"),
       fetchJson("/api/progress"),
       fetchJson("/api/dataset"),
-      fetchJson("/api/v8/summary"),
-      fetchJson("/api/v8/review-queue?high_confidence=true"),
-      fetchJson("/api/v9/dataset-summary").catch((error) => ({unavailable: true, error: error.message})),
+      fetchJson("/api/v9-1/summary"),
+      fetchJson("/api/final-validation/status"),
     ]);
     renderStatus(status);
     renderProgress(progress);
     renderDataset(dataset);
-    renderV8Summary(v8Summary, v8Queue);
-    renderV9Summary(v9Summary);
+    renderFinalValidation(finalValidation, v91);
     document.querySelector("#dashboard-health").textContent =
       "Local API connected";
   } catch (error) {

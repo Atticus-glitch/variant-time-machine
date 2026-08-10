@@ -52,6 +52,8 @@ data/manual_review/vcv_history/*
 # Generated outputs
 outputs/figures/*
 !outputs/figures/.gitkeep
+!outputs/figures/v9_1_*.png
+!outputs/figures/v9_1_figure_manifest.json
 outputs/tables/*
 !outputs/tables/.gitkeep
 outputs/models/*

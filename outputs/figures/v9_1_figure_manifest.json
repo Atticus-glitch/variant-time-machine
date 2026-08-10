@@ -1,0 +1,19 @@
+{
+  "figure_hashes": {
+    "v9_1_bootstrap_intervals.png": "782a03da3ad66fa4d821a6321e584a51aee18bba19477a52966ecd2d488adeee",
+    "v9_1_development_vs_final_status.png": "49e29b277dd9625881d141e692c40b1a0ef71320211af8ed5b1296fceb308e23",
+    "v9_1_false_negatives.png": "68857c0c9e9f44435d55c77e0e2190aec0046ea05e039d3578643d802d4a65d2",
+    "v9_1_false_positives.png": "efde157e7af28253522979249b4e115fc476d1de9e35bc921797506c5fd3b0d9",
+    "v9_1_feature_ablation.png": "016df30963b379d741204de25f707135dece320d5c7fda268a2c6d794c2aec92",
+    "v9_1_model_version_timeline.png": "37b4b4bac48d5d13fb239fee6bc7d905200c971805c906716fa64c4684b08eb8",
+    "v9_1_v8_confusion_matrices.png": "1db2da50c696eab44df94d15c79a2979160aa2a4e131b15f1d014cf20e268d8c"
+  },
+  "schema_version": 1,
+  "source_hashes": {
+    "outputs/model_registry/model_v8.json": "999bfb8b7823085f50958a21e2212a0e2f914d5586c2295139ed8624aa68998a",
+    "outputs/model_registry/model_v9_1.json": "c65cb451b114304744768d03a39bb2d299773a7aeb3953b7e1fe5705b69e2625",
+    "outputs/v9_1_development/feature_ablation.csv": "e4d178a3bf5f8668e496f6515d9e9a02e6a6d6f471dea0c961e25ddc4860adf8",
+    "outputs/v9_1_development/run_manifest.json": "35f4d447ee1ba651892ea1be1bbb338972f571b5ae5c3d115b6ff6c7f3b5c1be"
+  },
+  "warning": "Internal development estimate, not clinical validation."
+}

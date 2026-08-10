@@ -363,6 +363,7 @@ IMPORTANT_FILES: tuple[Path, ...] = (
     PROJECT_ROOT / "website" / "dashboard" / "v9_dataset.html",
     PROJECT_ROOT / "website" / "dashboard" / "v9_training.html",
     PROJECT_ROOT / "website" / "dashboard" / "v9_results.html",
+    PROJECT_ROOT / "website" / "dashboard" / "v9_tradeoff.html",
     PROJECT_ROOT / "website" / "dashboard" / "v9_explorer.html",
     PROJECT_ROOT / "website" / "dashboard" / "static" / "styles.css",
     PROJECT_ROOT / "website" / "dashboard" / "static" / "app.js",

@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Side-by-side tradeoff between frozen V8 and internal-development V9.1">
+  <title>V8 vs V9.1 Tradeoff | Variant Time Machine</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <header class="site-header"><div class="header-grid"><div><p class="eyebrow">Same 1,000 opened records</p><h1>V8 vs V9.1 Tradeoff</h1><p class="subtitle">Fewer missed pathogenic-direction cases, but more false alarms.</p></div><div class="milestone-card"><span>Clear overall winner</span><strong>No</strong><small>The paired interval crosses zero</small></div></div></header>
+  <nav class="workspace-nav" aria-label="Site navigation"><div class="nav-primary" aria-label="Primary destinations"><a href="/overview.html">Overview</a><a href="/historical_variants.html">Variants</a><a href="/prediction_results.html" aria-current="page">Results</a><a href="/model_versions.html">Models</a><a href="/prediction_explorer.html">Error Review</a><a href="/research_timeline.html">Timeline</a></div><details class="nav-tools"><summary>Tools</summary><div><a href="/v9_results.html">V9.1 Result</a><a href="/v9_training.html">V9.1 Search</a><a href="/v9_explorer.html">V9.1 Cases</a><a href="/version_history.html">Version History</a><a href="/">Project Status</a></div></details></nav>
+  <main id="main-content" class="prediction-main">
+    <section class="panel v8-warning"><h2>Not Simply Better or Worse</h2><p>V9.1 is not simply better or worse. It trades more false positives for fewer false negatives.</p></section>
+    <section class="panel"><h2>Side-by-Side Metrics</h2><div class="table-wrap"><table><thead><tr><th>Metric</th><th>V8</th><th>V9.1</th><th>Meaning</th></tr></thead><tbody><tr><td>Accuracy</td><td>89.5%</td><td>87.5%</td><td>V8 got more total predictions right</td></tr><tr><td>Balanced accuracy</td><td>87.12%</td><td>88.38%</td><td>V9.1 was slightly more balanced</td></tr><tr><td>Pathogenic recall</td><td>83.33%</td><td>89.78%</td><td>V9.1 caught more pathogenic-direction cases</td></tr><tr><td>Benign recall</td><td>90.91%</td><td>86.98%</td><td>V8 caught more benign-direction cases</td></tr><tr><td>False negatives</td><td>31</td><td>19</td><td>V9.1 missed fewer pathogenic-direction cases</td></tr><tr><td>False positives</td><td>74</td><td>106</td><td>V9.1 made more false alarms</td></tr><tr><td>Macro F1</td><td>84.04%</td><td>82.33%</td><td>V8 was slightly stronger overall by this measure</td></tr></tbody></table></div><img class="evidence-figure" src="/api/v9-1/figure/v9_1_v8_confusion_matrices.png" alt="Side-by-side confusion matrices for V8 and V9.1 on the same opened records."></section>
+    <section class="panel"><h2>Why the Tradeoff Matters</h2><p>A false negative misses a later pathogenic-direction move. A false positive raises a false alarm for a record that later moved benign direction. Which error matters more depends on the research goal, but changing that preference does not make an internal estimate a final validation.</p></section>
+    <section class="panel v8-warning"><h2>Required Warning</h2><p><strong>Because the same-record paired interval crosses zero, the project cannot honestly claim V9.1 clearly beat V8 overall.</strong></p><p>V8 was evaluated under a frozen retrospective test procedure. V9.1 was developed after these labels were opened, so even the same-record comparison is asymmetric.</p></section>
+    <section class="panel"><h2>Current Status</h2><p>V8 is the strongest frozen retrospective-looking result. V9.1 is the strongest internal-development candidate. Final validation is pending because no unopened test set is available.</p><p><a class="button-link" href="/v9_results.html">Return to V9.1 Development Result</a></p></section>
+  </main>
+  <footer><p>Internal development estimate, not clinical validation or medical advice.</p></footer>
+</body>
+</html>

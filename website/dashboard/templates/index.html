@@ -24,7 +24,7 @@
         </div>
         <div class="milestone-card">
           <span>Current milestone</span>
-          <strong id="current-milestone">V9 Dataset Preparation</strong>
+          <strong id="current-milestone">Final Validation Planning</strong>
           <small>Preliminary research; not a medical tool</small>
         </div>
       </div>
@@ -42,28 +42,27 @@
         <div class="section-heading">
           <div>
             <p class="section-number">At a glance</p>
-            <h2 id="explanation-title">V8 Review and V9 Dataset Preparation</h2>
+            <h2 id="explanation-title">V8 Frozen Result and V9.1 Candidate</h2>
           </div>
         </div>
         <div class="v8-dashboard-grid">
-          <article><span>Best current retrospective model</span><strong>V8</strong></article>
-          <article><span>Accuracy</span><strong>89.5%</strong></article>
-          <article><span>Balanced accuracy</span><strong>87.1%</strong></article>
-          <article><span>Test records</span><strong>1,000</strong></article>
-          <article><span>Leakage audit</span><strong>Pass</strong></article>
-          <article><span>Wrong</span><strong>105</strong></article>
-          <article><span>False positives</span><strong>74</strong></article>
-          <article><span>False negatives</span><strong>31</strong></article>
-          <article><span>Review queue</span><strong>1,000</strong></article>
-          <article><span>Completed reviews</span><strong id="v8-completed-reviews">Loading...</strong></article>
-          <article><span>V9 clean reviewed</span><strong id="v9-clean-count">Loading...</strong></article>
-          <article><span>Excluded or pending</span><strong id="v9-excluded-count">Loading...</strong></article>
-          <article><span>Final V9</span><strong id="v9-final-status">Locked</strong></article>
-          <article class="dashboard-action-card"><span>Strongest claim</span><a class="text-link" href="/v8_results.html#claim-title">Read exact wording</a></article>
-          <article class="dashboard-action-card"><span>Next review</span><a id="v8-next-review" class="text-link" href="/v8_review.html?high_confidence=true">High-confidence wrong</a></article>
-          <article class="dashboard-action-card"><span>V9 dataset</span><a class="text-link" href="/v9_dataset.html">Open preparation status</a></article>
+          <article><span>Best frozen retrospective-looking result</span><strong>V8</strong></article>
+          <article><span>Strongest internal-development candidate</span><strong>V9.1</strong></article>
+          <article><span>V8 accuracy</span><strong>89.5%</strong></article>
+          <article><span>V8 balanced accuracy</span><strong>87.12%</strong></article>
+          <article><span>V8 false negatives</span><strong>31</strong></article>
+          <article><span>V9.1 accuracy</span><strong>87.5%</strong></article>
+          <article><span>V9.1 balanced accuracy</span><strong>88.38%</strong></article>
+          <article><span>V9.1 false negatives</span><strong>19</strong></article>
+          <article><span>Independent final test</span><strong id="final-test-status">Pending</strong></article>
+          <article><span>Sealed final validation</span><strong id="sealed-validation-status">No unopened test</strong></article>
+          <article><span>Next required action</span><strong id="final-validation-action">Wait for later data</strong></article>
+          <article class="dashboard-action-card"><span>V9.1 development result</span><a class="text-link" href="/v9_results.html">Read the result</a></article>
+          <article class="dashboard-action-card"><span>V8 vs V9.1</span><a class="text-link" href="/v9_tradeoff.html">See the tradeoff</a></article>
+          <article class="dashboard-action-card"><span>Learn the dashboard</span><a class="text-link" href="/overview.html#model-terms">Understand the terms</a></article>
         </div>
-        <p class="plain-language-note"><strong id="v9-stage-label">Loading V9 build status...</strong> V8 is not clearly superior to V7 because the paired same-record interval crosses zero. This is retrospective research, not clinical validation or medical advice.</p>
+        <div class="warning-list"><p><strong>V9.1 is development-only.</strong></p><p>Existing 1,000 labels were already opened.</p><p>No clinical or medical use.</p><p>Do not claim V9.1 clearly beats V8.</p></div>
+        <p id="final-validation-headline" class="plain-language-note">Loading sealed final-validation status...</p>
         <p id="project-explanation" class="visually-hidden">Loading the project boundary...</p>
       </section>
 

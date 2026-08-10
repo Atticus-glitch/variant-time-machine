@@ -16,6 +16,70 @@
   --shadow: 0 12px 32px rgba(18, 33, 43, 0.08);
 }
 
+.comparison-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.85rem;
+  margin: 1rem 0;
+}
+
+.comparison-card-grid article {
+  border: 1px solid var(--border-color, #d8dee4);
+  border-radius: 0.75rem;
+  padding: 1rem;
+  background: #f7f9fb;
+}
+
+.comparison-card-grid span,
+.comparison-card-grid strong {
+  display: block;
+}
+
+.comparison-card-grid strong {
+  margin-top: 0.3rem;
+  font-size: 1.6rem;
+}
+
+.comparison-card-grid .tradeoff-good {
+  border-color: #75a879;
+  background: #eef7ef;
+}
+
+.comparison-card-grid .tradeoff-cost {
+  border-color: #d99a91;
+  background: #fff2ef;
+}
+
+.evidence-figure {
+  display: block;
+  width: min(100%, 980px);
+  height: auto;
+  margin: 1.25rem auto 0;
+  border: 1px solid var(--border-color, #d8dee4);
+  border-radius: 0.75rem;
+  background: white;
+}
+
+.term-guide {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 0.85rem;
+}
+
+.term-guide div {
+  border-left: 4px solid #277da1;
+  padding: 0.75rem 1rem;
+  background: #f7f9fb;
+}
+
+.term-guide dt {
+  font-weight: 750;
+}
+
+.term-guide dd {
+  margin: 0.35rem 0 0;
+}
+
 .spreadsheet-main {
   width: min(98vw, 1800px);
   max-width: none;
