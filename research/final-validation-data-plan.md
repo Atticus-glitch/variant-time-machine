@@ -63,7 +63,7 @@ This is the current state. No final metrics were generated. The exact next step 
 1. Keep `outputs/final_validation/v9_1_candidate_manifest.json` frozen.
 2. Build a July 2026 predictor-only candidate table without consulting any later release.
 3. Exclude every Variation ID and connected predictor-time gene component appearing in development or opened evaluations.
-4. Implement and freeze the label-joining, baseline, bootstrap, calibration, and metric-recomputing evaluator; the current repository contains only its completion-state validator.
+4. Use and independently verify the frozen predictor-only builder and append-only metric-recomputing evaluator recorded by `research/future-validation-lock.md`; do not alter them after future labels are seen.
 5. Generate and hash V9.1 predictions, then push an externally visible commitment before downloading or reading the future answer snapshot.
 6. Obtain explicit dashboard confirmation for the later archive after its official size and checksum are recorded.
 7. Run the one-time evaluator under `research/sealed-final-test-protocol.md` and report every result.

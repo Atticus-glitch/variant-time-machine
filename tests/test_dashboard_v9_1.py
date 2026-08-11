@@ -5,6 +5,7 @@ from pathlib import Path
 import pytest
 from flask.testing import FlaskClient
 
+from variant_time_machine.future_validation_lock import FutureValidationLockError
 from variant_time_machine.pilot_workspace import empty_workspace, save_workspace
 from website.dashboard.app import create_app
 
@@ -68,11 +69,20 @@ def test_final_validation_is_pending_and_homepage_is_honest(
     response = client.get("/api/final-validation/status")
     assert response.status_code == 200
     payload = response.get_json()
-    assert payload["status"] == "pending_no_unopened_test"
+    assert payload["status"] == "SEALED_WAITING_FOR_FUTURE_DATA"
+    assert payload["future_validation_status"] == "SEALED"
     assert payload["final_test_evaluated"] is False
     assert payload["official_model"] is False
     assert payload["headline"] == (
-        "Final validation pending — no unopened final test set available yet."
+        "V9.1 is frozen as an internal-development candidate. No independent final "
+        "validation has been completed. The project is waiting for a genuinely "
+        "unopened January 2027-or-later ClinVar snapshot. Do not use the opened "
+        "1,000-record development cohort as final validation. Predictions must be "
+        "saved and hashed before future labels are opened."
+    )
+    assert payload["earliest_acceptable_future_outcome_snapshot"] == "2027-01-01"
+    assert payload["warning"] == (
+        "Changing the model after inspecting future labels invalidates the sealed test."
     )
 
     homepage = client.get("/").get_data(as_text=True)
@@ -82,6 +92,15 @@ def test_final_validation_is_pending_and_homepage_is_honest(
     assert "V9.1 false negatives" in homepage and ">19<" in homepage
     assert "Independent final test" in homepage
     assert "V9.1 is development-only" in homepage
+    assert "Future Validation" in homepage
+    assert 'id="future-validation-lock-status">SEALED<' in homepage
+    assert (
+        "waiting for a genuinely unopened January 2027-or-later ClinVar snapshot"
+        in homepage
+    )
+    assert "Do not use the opened 1,000-record development cohort" in homepage
+    assert "Predictions must be saved and hashed before future labels" in homepage
+    assert "Changing the model after inspecting future labels invalidates" in homepage
 
 
 def test_dashboard_copy_has_no_rendering_placeholders_or_false_claims(
@@ -99,9 +118,29 @@ def test_dashboard_copy_has_no_rendering_placeholders_or_false_claims(
     for broken in ("[object Object]", ">undefined<", ">NaN<"):
         assert broken not in combined
     assert "V9.1 is the official final model" not in combined
+    assert "V9.1 is an independent final result" not in combined
     assert "<h2>V9.1 Clearly Beat V8" not in combined
     assert "cannot honestly claim V9.1 clearly beat V8 overall" in combined
     assert "clinically validated" not in combined.casefold()
+    assert "supports clinical use" not in combined.casefold()
+    assert "for medical use" not in combined.casefold()
+
+
+def test_homepage_and_api_fail_closed_when_future_lock_is_invalid(
+    client: FlaskClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def invalid_lock(_root: Path) -> dict[str, object]:
+        raise FutureValidationLockError("tampered lock")
+
+    monkeypatch.setattr("website.dashboard.app.future_validation_status", invalid_lock)
+    homepage = client.get("/")
+    assert homepage.status_code == 503
+    page = homepage.get_data(as_text=True)
+    assert 'id="future-validation-lock-status">LOCK ERROR<' in page
+    assert 'id="future-validation-lock-status">SEALED<' not in page
+    api = client.get("/api/final-validation/status")
+    assert api.status_code == 503
+    assert "tampered lock" in api.get_json()["error"]
 
 
 def test_learn_page_explains_tradeoff_and_validation_terms(

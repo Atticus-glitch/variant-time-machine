@@ -2706,6 +2706,25 @@ input[type="radio"] {
   grid-column: span 2;
 }
 
+.future-validation-card {
+  grid-column: 1 / -1;
+  border: 2px solid #246342;
+  border-top-width: 7px !important;
+  background: #eef8f1 !important;
+}
+
+.future-validation-card p {
+  max-width: 80ch;
+  margin: 0;
+}
+
+.future-validation-warning {
+  padding-top: 0.55rem;
+  color: #8a2f18;
+  border-top: 1px solid #c68470;
+  font-weight: 800;
+}
+
 .result-badge {
   padding: 0.45rem 0.7rem;
   color: white;

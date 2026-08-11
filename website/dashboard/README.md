@@ -88,7 +88,7 @@ The browser loads information from these Flask API endpoints:
 - `GET /api/v9/dataset-summary` and `GET /api/v9/download/<filename>`
 - `GET /api/v9/exploratory-summary` and `GET /api/v9/exploratory/download/<filename>`
 - `GET /api/v9-1/summary`, `GET /api/v9-1/cases`, `GET /api/v9-1/download/<filename>`, and `GET /api/v9-1/figure/<filename>`
-- `GET /api/final-validation/status`
+- `GET /api/final-validation/status` authenticates the Future Validation Lock and returns `SEALED_WAITING_FOR_FUTURE_DATA`; lock or artifact drift fails closed with HTTP 503
 
 The separate Current Lookup and Legacy Manual Workspace remain available, but normal exact-history work should use Version History. Current ESummary candidate results are not historical results, and VCV versions are not monthly snapshots.
 

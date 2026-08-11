@@ -161,9 +161,7 @@ def test_main_progress_detects_result_and_batch_output_bandwidth(
     progress = payload["research_progress"]
     assert progress["pilot_results_file_created"] is True
     assert progress["pilot_output_bandwidth_bytes"] == 9876
-    assert payload["next_tasks"] == [
-        "Freeze predictor-only July 2026 candidates and V9.1 predictions.",
-        "Review the sealed-final-test protocol before any later download.",
-        "Wait for a genuinely later unopened official ClinVar snapshot.",
-    ]
+    assert len(payload["next_tasks"]) == 16
+    assert payload["next_tasks"][0].startswith("Verify an official ClinVar snapshot")
+    assert payload["next_tasks"][-1].startswith("Document any bug rerun")
     assert str(root / "pilot_results.csv") in payload["system"]["files_created"]

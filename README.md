@@ -1,6 +1,6 @@
 # Variant Time Machine
 
-**Early research and development: frozen rule-based and learned-model results are preserved while validation and error analysis continue.**
+**Scientifically frozen: V9.1 is locked while the project waits for a genuinely unopened January 2027-or-later ClinVar snapshot.**
 
 Variant Time Machine is a computational genetics research project that asks whether information available about a ClinVar variant at an earlier date can help predict its later classification. I started with a simple clue score, then kept rebuilding the experiment whenever a result exposed a better question. The goal is to learn how to design a careful historical study and prioritize research questions, not to make clinical decisions.
 
@@ -48,9 +48,13 @@ and raw accuracy fell from 89.5% to 87.5%. Its paired interval against V8 crosse
 V8 therefore remains the strongest frozen retrospective-looking result; V9.1 is not an
 official final model and has no independent final-test score.
 
-No unopened local cohort is available. The next scientific stage is **Final Validation
-Planning**: freeze predictor-only candidates and predictions, then wait for a genuinely
-later official ClinVar snapshot. See the [data plan](research/final-validation-data-plan.md),
+No unopened local cohort is available. The project is under a **Future Validation Lock**:
+V8, original V9, and the V9.1 artifact remain frozen, and no V10/V11 search on the opened
+cohort may be treated as independent evidence. The July 2026 predictor source, exact
+candidate-membership rules, identity fields, feature order, preprocessing, thresholds,
+and January 2027-or-later answer boundary are cryptographically recorded. See the
+[future lock](research/future-validation-lock.md),
+[data plan](research/final-validation-data-plan.md),
 [sealed protocol](research/sealed-final-test-protocol.md), and
 [strongest truthful claim](research/strongest-truthful-claim.md).
 

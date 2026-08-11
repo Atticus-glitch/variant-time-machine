@@ -14,6 +14,6 @@ Based on the July 2026 archive, plan for roughly 450-550 MB compressed download 
 
 ## Exact Next Step
 
-Do not download or score anything yet. Implement and review the predictor-only July 2026 candidate builder, exclusion ledger, and metric-recomputing one-time evaluator. Freeze their schemas and hashes, push an externally visible pre-label commitment, and wait for a genuinely later official snapshot. Then follow `research/sealed-final-test-protocol.md` once and report the result even if it is worse.
+Do not download or score anything yet. Preserve and review the frozen predictor-only July 2026 candidate builder, exclusion ledger rules, and metric-recomputing one-time evaluator recorded by the Future Validation Lock. Before accessing a genuinely later official snapshot, generate predictions, hash them, and push an externally visible pre-label commitment. Then follow `research/sealed-final-test-protocol.md` once and report the result even if it is worse.
 
 **Final validation pending — no unopened final test set available yet.**

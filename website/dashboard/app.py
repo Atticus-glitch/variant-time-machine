@@ -89,7 +89,13 @@ from variant_time_machine.config import (  # noqa: E402
 from variant_time_machine.download import download_clinvar_release  # noqa: E402
 from variant_time_machine.final_validation import (  # noqa: E402
     FinalValidationError,
-    final_validation_status,
+)
+from variant_time_machine.future_validation_evaluator import (  # noqa: E402
+    FutureValidationEvaluationError,
+)
+from variant_time_machine.future_validation_lock import (  # noqa: E402
+    FutureValidationLockError,
+    future_validation_status,
 )
 from variant_time_machine.historical_dataset import (  # noqa: E402
     historical_download_plan,
@@ -1121,12 +1127,26 @@ def create_app(test_config: dict[str, Any] | None = None) -> Flask:
     def dynamic_next_tasks(progress: dict[str, object]) -> tuple[str, ...]:
         if (
             Path(app.config["FINAL_VALIDATION_ROOT"])
-            / "outputs/final_validation/v9_1_candidate_manifest.json"
+            / "outputs/final_validation/future_validation_lock.json"
         ).is_file():
             return (
-                "Freeze predictor-only July 2026 candidates and V9.1 predictions.",
-                "Review the sealed-final-test protocol before any later download.",
-                "Wait for a genuinely later unopened official ClinVar snapshot.",
+                "Verify an official ClinVar snapshot release dated January 2027 "
+                "or later.",
+                "Confirm the exact snapshot has never been accessed by the project.",
+                "Record the official source URL, release date, and SHA-256.",
+                "Build the old-feature candidate table without outcome labels.",
+                "Keep final outcome labels unloaded.",
+                "Run the frozen V9.1 artifact without refitting.",
+                "Save one prediction for every frozen candidate.",
+                "Hash every prediction file with SHA-256.",
+                "Publish the pre-label prediction-hash Git anchor.",
+                "Download safely only after the Git anchor is public.",
+                "Only then extract new labels.",
+                "Evaluate the predeclared metrics once.",
+                "Report all metrics honestly.",
+                "Compare against frozen baselines only where fair.",
+                "Do not tune the model after seeing labels.",
+                "Document any bug rerun, changed code, old hash, new hash, and reason.",
             )
         v5_summary = ai_holdout_v5_summary(
             Path(app.config["AI_HOLDOUT_V5_RESULTS_DIR"])
@@ -1575,8 +1595,39 @@ def create_app(test_config: dict[str, Any] | None = None) -> Flask:
                 )
 
     @app.get("/")
-    def index() -> str:
-        return render_template("index.html")
+    def index():
+        try:
+            validation = future_validation_status(
+                Path(app.config["FINAL_VALIDATION_ROOT"])
+            )
+            return render_template(
+                "index.html",
+                future_validation_status=validation["future_validation_status"],
+                future_validation_message=validation["message"],
+                future_validation_warning=validation["warning"],
+            )
+        except (
+            OSError,
+            json.JSONDecodeError,
+            FinalValidationError,
+            FutureValidationEvaluationError,
+            FutureValidationLockError,
+        ):
+            return (
+                render_template(
+                    "index.html",
+                    future_validation_status="LOCK ERROR",
+                    future_validation_message=(
+                        "Future Validation Lock authentication failed. Do not "
+                        "download data, run predictions, or claim a sealed result."
+                    ),
+                    future_validation_warning=(
+                        "Changing the model after inspecting future labels "
+                        "invalidates the sealed test."
+                    ),
+                ),
+                503,
+            )
 
     @app.get("/overview.html")
     def overview_page():
@@ -2035,9 +2086,15 @@ def create_app(test_config: dict[str, Any] | None = None) -> Flask:
     def api_final_validation_status():
         try:
             return jsonify(
-                final_validation_status(Path(app.config["FINAL_VALIDATION_ROOT"]))
+                future_validation_status(Path(app.config["FINAL_VALIDATION_ROOT"]))
             )
-        except (OSError, json.JSONDecodeError, FinalValidationError) as exc:
+        except (
+            OSError,
+            json.JSONDecodeError,
+            FinalValidationError,
+            FutureValidationEvaluationError,
+            FutureValidationLockError,
+        ) as exc:
             return jsonify({"error": f"Final-validation status invalid: {exc}"}), 503
 
     @app.get("/api/v9/download/<filename>")
@@ -2718,8 +2775,9 @@ def create_app(test_config: dict[str, Any] | None = None) -> Flask:
                     "V8": 1000,
                 },
                 "next_required_validation_step": (
-                    "Freeze predictor-only V9.1 candidates and predictions, then wait "
-                    "for a genuinely later unopened ClinVar snapshot."
+                    "Preserve the Future Validation Lock, then freeze predictor-only "
+                    "candidates and predictions before accessing a January "
+                    "2027-or-later ClinVar snapshot."
                 ),
                 "upcoming_deadline": next_milestone,
                 "github_status": (
@@ -2736,6 +2794,8 @@ def create_app(test_config: dict[str, Any] | None = None) -> Flask:
                     "Scores across different cohorts are not paired improvements.",
                     "V9.1 is development-only; its 1,000 labels were already opened.",
                     "V9.1 did not clearly beat V8; both paired intervals cross zero.",
+                    "Changing the model after inspecting future labels invalidates "
+                    "the sealed test.",
                     "Preliminary research result; not medical advice or clinical use.",
                 ],
             }

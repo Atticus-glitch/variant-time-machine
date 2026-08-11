@@ -56,7 +56,7 @@ def test_dashboard_homepage_and_assets_load(client: FlaskClient) -> None:
     assert "Live ClinVar Connection" in page
     assert "Fake Example Dataset" in page
     assert "What Each Folder Does" in page
-    assert "Next Three Tasks" in page
+    assert "January 2027 Future Validation Checklist" in page
     assert "Computer Status" in page
     assert "Data Transfer Safety" in page
     assert "Current Pilot Variant" in page
@@ -298,7 +298,9 @@ def test_status_endpoint_reports_system_and_latest_notes(client: FlaskClient) ->
     assert payload["current_milestone"] == "Final Validation Planning"
     assert "uncertain genetic variant" in payload["project_explanation"]
     assert len(payload["folders"]) == 8
-    assert len(payload["next_tasks"]) == 3
+    assert len(payload["next_tasks"]) == 16
+    assert payload["next_tasks"][0].startswith("Verify an official ClinVar snapshot")
+    assert payload["next_tasks"][-1].startswith("Document any bug rerun")
     assert {
         "python_environment",
         "python_executable",

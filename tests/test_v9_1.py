@@ -1,15 +1,32 @@
 """Fast safeguards for V9.1 data, selection, and final-test isolation."""
 
+import copy
 import csv
+import gzip
 import json
+import subprocess
 from pathlib import Path
 
 import numpy as np
 import pytest
 
+import variant_time_machine.future_candidate_cohort as future_cohort_module
+import variant_time_machine.future_validation_evaluator as future_evaluator_module
+import variant_time_machine.future_validation_lock as future_lock_module
 from variant_time_machine.final_validation import (
     FinalValidationError,
     final_validation_status,
+)
+from variant_time_machine.future_validation_evaluator import (
+    FutureValidationEvaluationError,
+)
+from variant_time_machine.future_validation_lock import (
+    EXPECTED_ARTIFACT_SHA256,
+    FutureValidationLockError,
+    future_validation_status,
+    lock_payload_sha256,
+    validate_future_answer_snapshot,
+    validate_future_validation_lock,
 )
 from variant_time_machine.v8_presentation import sha256_file
 from variant_time_machine.v9_1 import (
@@ -318,6 +335,11 @@ def test_candidate_manifest_and_pending_final_validation_gate() -> None:
     )
     assert manifest["reported_safety_threshold"] == 0.37
     assert manifest["final_test_evaluated"] is False
+    assert manifest["completion_gate"]["final_evaluator_implemented"] is True
+    assert manifest["completion_gate"]["published_lock_git_commit_required"] is True
+    assert manifest["future_validation_lock_path"] == (
+        "outputs/final_validation/future_validation_lock.json"
+    )
     for item in manifest["frozen_file_hashes"].values():
         assert sha256_file(ROOT / item["path"]) == item["sha256"]
     status = final_validation_status(ROOT)
@@ -421,3 +443,386 @@ def test_v9_1_manifest_preserves_training_and_metadata_provenance() -> None:
     assert (ROOT / "outputs/v9_1_development/run_manifest.json").read_bytes() == (
         ROOT / "outputs/evaluations/v9_1_run_manifest.json"
     ).read_bytes()
+
+
+def test_future_validation_lock_authenticates_frozen_candidate_and_rules() -> None:
+    lock = validate_future_validation_lock(ROOT)
+    candidate = lock["v9_1_candidate"]
+    assert lock["project_name"] == "Variant Time Machine"
+    assert lock["final_validation_status"] == "SEALED_WAITING_FOR_FUTURE_DATA"
+    assert lock["final_test_evaluated"] is False
+    assert lock["current_git_commit_before_update"] == (
+        "57abdd9a7a2ea08c36cfeb78dae8deb9ec669d1f"
+    )
+    assert lock["frozen_models"]["v8"]["status"] == "frozen"
+    assert lock["frozen_models"]["original_v9"]["status"] == "frozen"
+    assert lock["frozen_models"]["v9_1"]["status"] == (
+        "strongest_internal_development_candidate"
+    )
+    assert lock["final_validation"] == {
+        "earliest_acceptable_snapshot": "2027-01-01_or_later",
+        "final_validation_complete": False,
+        "independent_final_test": False,
+        "official_final_model": False,
+        "sealed_final_test_exists": False,
+        "status": "not_run",
+    }
+    assert lock["opened_development_cohort"]["records"] == 1000
+    assert lock["opened_development_cohort"]["opened"] is True
+    assert candidate["artifact_sha256"] == EXPECTED_ARTIFACT_SHA256
+    assert candidate["frozen_primary_threshold"] == 0.5
+    assert candidate["primary_threshold_exact"] == "0.4999999999999998"
+    assert candidate["safety_threshold"] == 0.37
+    assert candidate["safety_threshold_report_only_exact"] == "0.3699999999999999"
+    assert candidate["safety_threshold_use"] == "report-only"
+    assert len(candidate["frozen_feature_list"]["ordered_features"]) == 64
+    assert lock["future_candidate_cohort"]["future_outcome_labels_used"] is False
+    assert lock["core_rules"]["predictions_sha256_required_before_labels"] is True
+    assert len(lock["january_2027_checklist"]) == 16
+    assert (
+        lock["snapshot_policy"]["earliest_acceptable_future_outcome_snapshot"]
+        == "2027-01-01"
+    )
+    status = future_validation_status(ROOT)
+    assert status["future_validation_status"] == "SEALED"
+    assert status["final_test_evaluated"] is False
+
+
+def test_future_candidate_identity_canonicalization_is_executable_and_stable() -> None:
+    assert future_cohort_module._canonical_variation_id("14026") == "14026"
+    assert future_cohort_module._canonical_variation_id("014026") is None
+    assert future_cohort_module._canonical_variation_id("14026.0") is None
+    assert future_cohort_module._json_array(["TACR3-AS1", "TACR3", "TACR3"]) == (
+        '["TACR3","TACR3-AS1"]'
+    )
+    identity = {
+        "variation_id": "14026",
+        "predictor_snapshot_date": "2026-07-02",
+        "predictor_allele_ids": ["123"],
+        "predictor_gene_tokens": ["TACR3", "TACR3-AS1"],
+        "candidate_component_sha256": "a" * 64,
+    }
+    assert future_cohort_module._sha256_json(identity) == (
+        "0447308c34de80163123f168d554f00eaa9fd3926f90842ea62ff274e16d30e9"
+    )
+
+
+def test_future_validation_lock_rejects_v9_1_artifact_hash_drift(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    actual_sha256 = future_lock_module.sha256_file
+    artifact = (ROOT / "outputs/v9_1_development/model.joblib").resolve()
+
+    def changed_artifact(path: Path) -> str:
+        if Path(path).resolve() == artifact:
+            return "0" * 64
+        return actual_sha256(path)
+
+    monkeypatch.setattr(future_lock_module, "sha256_file", changed_artifact)
+    with pytest.raises(FutureValidationLockError, match="artifact changed"):
+        validate_future_validation_lock(ROOT)
+
+
+def test_future_validation_lock_rejects_silent_model_metadata_drift(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    actual_sha256 = future_lock_module.sha256_file
+    registry = (ROOT / "outputs/model_registry/model_v9_1.json").resolve()
+
+    def changed_registry(path: Path) -> str:
+        if Path(path).resolve() == registry:
+            return "f" * 64
+        return actual_sha256(path)
+
+    monkeypatch.setattr(future_lock_module, "sha256_file", changed_registry)
+    with pytest.raises(FutureValidationLockError, match="registry file changed"):
+        validate_future_validation_lock(ROOT)
+
+
+def test_future_validation_lock_cannot_self_declare_completion() -> None:
+    lock = copy.deepcopy(validate_future_validation_lock(ROOT))
+    lock["final_test_evaluated"] = True
+    lock["integrity"]["payload_sha256"] = lock_payload_sha256(lock)
+    with pytest.raises(FutureValidationLockError, match="cannot claim"):
+        validate_future_validation_lock(ROOT, lock)
+
+
+def test_future_validation_lock_rejects_false_official_final_state() -> None:
+    lock = copy.deepcopy(validate_future_validation_lock(ROOT))
+    lock["final_validation"]["official_final_model"] = True
+    lock["integrity"]["payload_sha256"] = lock_payload_sha256(lock)
+    with pytest.raises(FutureValidationLockError, match="lock state changed"):
+        validate_future_validation_lock(ROOT, lock)
+
+
+def test_opened_snapshot_cannot_become_independent_final_test() -> None:
+    lock = copy.deepcopy(validate_future_validation_lock(ROOT))
+    lock["snapshot_policy"]["snapshots_already_accessed"][2][
+        "independent_final_test_eligible"
+    ] = True
+    lock["integrity"]["payload_sha256"] = lock_payload_sha256(lock)
+    with pytest.raises(FutureValidationLockError, match="opened snapshot"):
+        validate_future_validation_lock(ROOT, lock)
+
+
+@pytest.mark.parametrize("release_date", ["2026-07-03", "2026-12-31"])
+def test_future_answer_snapshot_before_january_2027_is_rejected(
+    release_date: str,
+) -> None:
+    lock = validate_future_validation_lock(ROOT)
+    metadata = {
+        "release_date": release_date,
+        "official_clinvar_snapshot": True,
+        "previously_accessed_by_project": False,
+        "labels_loaded_before_prediction_commitment": False,
+        "archive_sha256": "a" * 64,
+    }
+    with pytest.raises(FutureValidationLockError, match="January 2027 or later"):
+        validate_future_answer_snapshot(lock, metadata)
+
+
+def test_january_2027_answer_date_still_requires_unopened_official_data() -> None:
+    lock = validate_future_validation_lock(ROOT)
+    metadata = {
+        "release_date": "2027-01-01",
+        "official_clinvar_snapshot": True,
+        "previously_accessed_by_project": True,
+        "labels_loaded_before_prediction_commitment": False,
+        "archive_sha256": "a" * 64,
+    }
+    with pytest.raises(FutureValidationLockError, match="already accessed"):
+        validate_future_answer_snapshot(lock, metadata)
+
+
+def test_future_answer_metadata_authenticates_the_actual_archive(
+    tmp_path: Path,
+) -> None:
+    lock = validate_future_validation_lock(ROOT)
+    archive = tmp_path / "variant_summary_2027-01.txt.gz"
+    archive.write_bytes(b"synthetic archive bytes for integrity test only")
+    sidecar = tmp_path / f"{archive.name}.metadata.json"
+    sidecar.write_text(
+        json.dumps(
+            {
+                "release_date": "2027-01-01",
+                "source_url": (
+                    "https://ftp.ncbi.nlm.nih.gov/pub/clinvar/"
+                    "tab_delimited/archive/variant_summary_2027-01.txt.gz"
+                ),
+                "checksum": sha256_file(archive),
+                "size_bytes": archive.stat().st_size,
+            }
+        ),
+        encoding="utf-8",
+    )
+    metadata = {
+        "release_date": "2027-01-01",
+        "official_clinvar_snapshot": True,
+        "previously_accessed_by_project": False,
+        "labels_loaded_before_prediction_commitment": False,
+        "archive_sha256": sha256_file(archive),
+        "source_url": (
+            "https://ftp.ncbi.nlm.nih.gov/pub/clinvar/tab_delimited/archive/"
+            "variant_summary_2027-01.txt.gz"
+        ),
+        "path": archive.name,
+        "official_metadata_path": sidecar.name,
+        "official_metadata_sha256": sha256_file(sidecar),
+    }
+    assert validate_future_answer_snapshot(lock, metadata, tmp_path).isoformat() == (
+        "2027-01-01"
+    )
+    metadata["archive_sha256"] = "b" * 64
+    with pytest.raises(FutureValidationLockError, match="does not authenticate"):
+        validate_future_answer_snapshot(lock, metadata, tmp_path)
+
+
+def test_future_prediction_commitment_accepts_real_sha1_git_anchor(
+    tmp_path: Path,
+) -> None:
+    subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
+    relative = "outputs/final_validation/v9_1_prediction_commitment.json"
+    commitment = tmp_path / relative
+    commitment.parent.mkdir(parents=True)
+    commitment.write_text('{"labels_loaded":false}\n', encoding="utf-8")
+    subprocess.run(["git", "add", relative], cwd=tmp_path, check=True)
+    subprocess.run(
+        [
+            "git",
+            "-c",
+            "user.name=Future Lock Test",
+            "-c",
+            "user.email=future-lock@example.invalid",
+            "commit",
+            "-q",
+            "-m",
+            "Seal predictions",
+        ],
+        cwd=tmp_path,
+        check=True,
+    )
+    commit = subprocess.run(
+        ["git", "rev-parse", "HEAD"],
+        cwd=tmp_path,
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout.strip()
+    assert len(commit) == 40
+    committed, committed_at = future_evaluator_module._git_committed_bytes(
+        tmp_path, commit, relative
+    )
+    assert committed == commitment.read_bytes()
+    assert committed_at.tzinfo is not None
+
+
+def test_future_prediction_commitment_requires_public_github_commit(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    commit = "a" * 40
+    lock_sha256 = "b" * 64
+    predictions_sha256 = "c" * 64
+    body = json.dumps(
+        {
+            "event": "variant_time_machine_pre_label_prediction_commitment",
+            "future_validation_lock_sha256": lock_sha256,
+            "git_commit": commit,
+            "predictions_sha256": predictions_sha256,
+        },
+        separators=(",", ":"),
+        sort_keys=True,
+    )
+
+    class Response:
+        def __init__(self, payload: dict[str, object]) -> None:
+            self.payload = payload
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_args: object) -> None:
+            return None
+
+        def read(self) -> bytes:
+            return json.dumps(self.payload).encode()
+
+    def public_response(request: object, **_kwargs: object) -> Response:
+        url = request.full_url
+        if "/commits/" in url:
+            return Response({"sha": commit})
+        return Response(
+            {
+                "commit_id": commit,
+                "body": body,
+                "user": {"login": "Atticus-glitch"},
+                "created_at": "2026-08-11T01:00:00Z",
+                "updated_at": "2026-08-11T01:00:00Z",
+            }
+        )
+
+    monkeypatch.setattr(
+        future_evaluator_module.urllib.request,
+        "urlopen",
+        public_response,
+    )
+    assert future_evaluator_module._verify_public_github_commit(commit) is None
+    published = future_evaluator_module._verify_public_prediction_timestamp(
+        {
+            "git_commit": commit,
+            "github_timestamp_api_url": (
+                "https://api.github.com/repos/Atticus-glitch/"
+                "variant-time-machine/comments/123"
+            ),
+        },
+        {
+            "future_validation_lock_sha256": lock_sha256,
+            "predictions_sha256": predictions_sha256,
+        },
+    )
+    assert published.isoformat() == "2026-08-11T01:00:00+00:00"
+
+
+def test_future_evaluator_rejects_fabricated_recomputed_metrics(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    rows = [
+        {
+            "component_hash": "a",
+            "consequence": "synonymous",
+            "v9_1_probability": 0.1,
+            "v9_1_prediction": "moved_toward_benign",
+            "actual_outcome": "moved_toward_benign",
+        },
+        {
+            "component_hash": "b",
+            "consequence": "missense",
+            "v9_1_probability": 0.8,
+            "v9_1_prediction": "moved_toward_pathogenic",
+            "actual_outcome": "moved_toward_benign",
+        },
+        {
+            "component_hash": "c",
+            "consequence": "noncoding",
+            "v9_1_probability": 0.2,
+            "v9_1_prediction": "moved_toward_benign",
+            "actual_outcome": "moved_toward_pathogenic",
+        },
+        {
+            "component_hash": "d",
+            "consequence": "loss_of_function",
+            "v9_1_probability": 0.9,
+            "v9_1_prediction": "moved_toward_pathogenic",
+            "actual_outcome": "moved_toward_pathogenic",
+        },
+    ]
+    reported = future_evaluator_module._direct_metric_bundle(rows)
+    reported["bootstrap_intervals"] = {"test": [0.0, 1.0]}
+    monkeypatch.setattr(
+        future_evaluator_module,
+        "_bootstrap_intervals",
+        lambda _rows: {"test": [0.0, 1.0]},
+    )
+    future_evaluator_module._validate_recomputed_metrics(reported, rows)
+    reported["accuracy"] = 0.99
+    with pytest.raises(FutureValidationEvaluationError, match="accuracy"):
+        future_evaluator_module._validate_recomputed_metrics(reported, rows)
+
+
+def test_future_outcomes_are_derived_from_answer_archive_rows(
+    tmp_path: Path,
+) -> None:
+    output = tmp_path / "outputs/final_validation"
+    output.mkdir(parents=True)
+    membership = output / "future_candidate_membership.csv"
+    membership.write_text(
+        "variation_id,predictor_snapshot_date,predictor_allele_ids,"
+        "predictor_gene_tokens,candidate_component_sha256,"
+        "predictor_identity_sha256\n"
+        '14026,2026-07-02,"[""123""]","[""TACR3""]",'
+        f"{'a' * 64},{'b' * 64}\n",
+        encoding="utf-8",
+    )
+    archive = tmp_path / "answer.txt.gz"
+    with gzip.open(archive, mode="wt", encoding="utf-8", newline="") as handle:
+        handle.write(
+            "VariationID\t#AlleleID\tClinicalSignificance\tOriginSimple\n"
+            "14026\t123\tLikely pathogenic\tgermline\n"
+        )
+    destination = tmp_path / "future_labeled_outcomes.csv"
+    future_evaluator_module._write_expected_labeled_outcomes(
+        tmp_path, {"path": archive.name}, destination
+    )
+    with destination.open(encoding="utf-8", newline="") as handle:
+        rows = list(csv.DictReader(handle))
+    assert rows == [
+        {
+            "variation_id": "14026",
+            "component_hash": "a" * 64,
+            "outcome_status": "evaluated",
+            "actual_outcome": "moved_toward_pathogenic",
+            "answer_classification": '["Likely pathogenic"]',
+            "answer_allele_ids": '["123"]',
+            "answer_origin_scope": '["germline"]',
+            "exclusion_reason": "",
+        }
+    ]

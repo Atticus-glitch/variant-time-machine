@@ -291,7 +291,7 @@ def test_background_completion_progress_saved_endpoints_and_dynamic_metrics(
     assert progress["histories_with_germline_change"] == 1
     assert progress["total_recorded_history_transfer_bytes"] > 0
     assert status["transfer_safety"]["vcv_history_storage_bytes"] > 0
-    assert "Review" in status["next_tasks"][1]
+    assert "never been accessed" in status["next_tasks"][1]
 
 
 def test_cancellation_uses_event_and_saves_partial_result(client: FlaskClient) -> None:

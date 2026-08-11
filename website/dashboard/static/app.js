@@ -184,10 +184,18 @@ function renderFinalValidation(summary, v91) {
   document.querySelector("#final-test-status").textContent =
     summary.final_test_evaluated ? "Evaluated" : "Pending";
   document.querySelector("#sealed-validation-status").textContent =
-    summary.status === "complete" ? "Complete" : "No unopened test";
+    summary.final_test_evaluated
+      ? "Complete"
+      : summary.future_validation_status || "No unopened test";
   document.querySelector("#final-validation-action").textContent =
-    summary.final_test_evaluated ? "Report every result" : "Freeze predictions, then wait";
+    summary.final_test_evaluated
+      ? "Report every result"
+      : "Preserve lock; freeze predictions before labels";
   document.querySelector("#final-validation-headline").textContent = summary.headline;
+  document.querySelector("#future-validation-lock-status").textContent =
+    summary.future_validation_status;
+  document.querySelector("#future-validation-message").textContent = summary.message;
+  document.querySelector("#future-validation-warning").textContent = summary.warning;
   if (v91.manifest.official_v9_1_model !== false || v91.manifest.final_test_evaluated !== false) {
     throw new Error("V9.1 scientific lock state is invalid");
   }
@@ -352,6 +360,13 @@ function renderClinVarConnection(connection) {
 }
 
 function renderError(error) {
+  const lockStatus = document.querySelector("#future-validation-lock-status");
+  const lockMessage = document.querySelector("#future-validation-message");
+  if (lockStatus && lockMessage) {
+    lockStatus.textContent = "LOCK ERROR";
+    lockMessage.textContent =
+      "Future Validation Lock authentication failed. Do not proceed with validation.";
+  }
   const health = document.querySelector("#dashboard-health");
   health.className = "error-message";
   health.textContent = `Local API error: ${error.message}`;

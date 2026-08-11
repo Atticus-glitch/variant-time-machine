@@ -6,9 +6,12 @@
   "completion_gate": {
     "candidate_membership_hash_required": true,
     "externally_pinned_prediction_commitment_required": true,
-    "final_evaluator_implemented": false,
+    "final_evaluator_implemented": true,
+    "final_evaluator_path": "src/variant_time_machine/future_validation_evaluator.py",
     "final_metrics_required": true,
+    "future_validation_lock_required": true,
     "one_evaluation_only": true,
+    "published_lock_git_commit_required": true,
     "prediction_commitment_required_before_labels": true,
     "prior_exclusion_ledger_hash_required": true,
     "protocol_path": "research/sealed-final-test-protocol.md",
@@ -25,6 +28,10 @@
       "path": "outputs/leakage_audits/v9_1_feature_audit.json",
       "sha256": "477717fa7aeb04447edcd53fee54c35dc5d706441839d5cef4a6dcfbbe9a9e87"
     },
+    "future_completion_evaluator": {
+      "path": "src/variant_time_machine/future_validation_evaluator.py",
+      "sha256": "982fa274c6f05c6863c408b1078bcedf1ce3c5b1fb9ecde1ef7296df9dfde40b"
+    },
     "model_registry": {
       "path": "outputs/model_registry/model_v9_1.json",
       "sha256": "c65cb451b114304744768d03a39bb2d299773a7aeb3953b7e1fe5705b69e2625"
@@ -35,7 +42,7 @@
     },
     "sealed_protocol": {
       "path": "research/sealed-final-test-protocol.md",
-      "sha256": "ea9dce7f8a59c77b67be1ec631602d127cadbdbab4296840d3f1ac21ff672983"
+      "sha256": "645fec4cf80dcac32542cf4b600a7aa24c13ed8cbd6ece5e8205466c7e07312d"
     },
     "threshold_selection": {
       "path": "outputs/v9_1_development/threshold_selection.json",
@@ -43,6 +50,8 @@
     }
   },
   "labels_previously_opened_for_development": true,
+  "future_validation_lock_path": "outputs/final_validation/future_validation_lock.json",
+  "legacy_completion_validator_status": "preserved_historical_planning_gate_superseded_for_future_validation",
   "model_registry_path": "outputs/model_registry/model_v9_1.json",
   "not_allowed_use": [
     "clinical prediction",
@@ -56,7 +65,7 @@
   "reported_threshold": 0.5,
   "safety_threshold": 0.3699999999999999,
   "safety_threshold_use": "report-only",
-  "schema_version": 2,
+  "schema_version": 3,
   "status": "frozen_candidate_pending_final_validation",
   "threshold": 0.4999999999999998
 }

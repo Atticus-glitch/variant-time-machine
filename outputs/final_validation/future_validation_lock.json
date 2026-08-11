@@ -1,0 +1,414 @@
+{
+  "critical_file_hashes": {
+    "candidate_manifest": {
+      "path": "outputs/final_validation/v9_1_candidate_manifest.json",
+      "sha256": "a65a5af47489a4ffd6555e8a418d7bf8f7e046602db91cd7c559c8d1be06cb8c"
+    },
+    "candidate_selection_config": {
+      "path": "config/v9_1.json",
+      "sha256": "5c7a68036ae6f3c507e208dc42d78be5edafe5e7a00961467fe055f31c233ce5"
+    },
+    "feature_list": {
+      "path": "outputs/leakage_audits/v9_1_feature_audit.json",
+      "sha256": "477717fa7aeb04447edcd53fee54c35dc5d706441839d5cef4a6dcfbbe9a9e87"
+    },
+    "future_lock_document": {
+      "path": "research/future-validation-lock.md",
+      "sha256": "1b264b86f4268bde46bc9cf5dc9a221213a211a114162c4320c838ebe2c85442"
+    },
+    "future_candidate_cohort_builder": {
+      "path": "src/variant_time_machine/future_candidate_cohort.py",
+      "sha256": "5998a1813418b034be1d77788df41f5b9a084155e2823e809764e96a8fd49697"
+    },
+    "future_completion_evaluator": {
+      "path": "src/variant_time_machine/future_validation_evaluator.py",
+      "sha256": "982fa274c6f05c6863c408b1078bcedf1ce3c5b1fb9ecde1ef7296df9dfde40b"
+    },
+    "future_lock_validator": {
+      "path": "src/variant_time_machine/future_validation_lock.py",
+      "sha256": "3f6bd962087bf3a70cbae1e99a610c40a5671a932ca9e9e3a458476688ad8f05"
+    },
+    "historical_aggregation": {
+      "path": "src/variant_time_machine/historical_variants.py",
+      "sha256": "d514df903270996c359792a7ee61c2a1c88ffc8904bfd55abf61bd11490b22bc"
+    },
+    "model_metric_definitions": {
+      "path": "src/variant_time_machine/model_registry.py",
+      "sha256": "ec7ff47bb255fc8573f26428a2bd5260438e01d82a248f95d7b0ec9eb2b6159f"
+    },
+    "model_artifact": {
+      "path": "outputs/v9_1_development/model.joblib",
+      "sha256": "0d7a19a6289041daf79e56e7e407aa735d691742f01537ef64efbcb937533c13"
+    },
+    "model_registry": {
+      "path": "outputs/model_registry/model_v9_1.json",
+      "sha256": "c65cb451b114304744768d03a39bb2d299773a7aeb3953b7e1fe5705b69e2625"
+    },
+    "original_v9_registry": {
+      "path": "outputs/model_registry/model_v9_original.json",
+      "sha256": "d01c8089e972ff37f4f9ca0134213261b83fc69f82dee3be2df18d8485a689db"
+    },
+    "preprocessing": {
+      "path": "src/variant_time_machine/ai_temporal_v8.py",
+      "sha256": "bc309f548a18cdf70d442e2c398ae61516a31b862253c5781ea399e72e9351bb"
+    },
+    "project_path_configuration": {
+      "path": "src/variant_time_machine/config.py",
+      "sha256": "a8298c2d090fa5f01d998857ce98d294100e6ae91fb5669471f9e697f5676d01"
+    },
+    "run_manifest": {
+      "path": "outputs/v9_1_development/run_manifest.json",
+      "sha256": "35f4d447ee1ba651892ea1be1bbb338972f571b5ae5c3d115b6ff6c7f3b5c1be"
+    },
+    "sealed_protocol": {
+      "path": "research/sealed-final-test-protocol.md",
+      "sha256": "645fec4cf80dcac32542cf4b600a7aa24c13ed8cbd6ece5e8205466c7e07312d"
+    },
+    "threshold_selection": {
+      "path": "outputs/v9_1_development/threshold_selection.json",
+      "sha256": "28e9e39391da6d293245fbab1c325a2577328d6d75ea4e455de3d98b48633c9d"
+    },
+    "sha256_and_feature_support": {
+      "path": "src/variant_time_machine/v8_presentation.py",
+      "sha256": "c34d45e9b3ddc6e8d5bb0c73451b104dcb79e5034ac0ca50b0c68abe492adcff"
+    },
+    "v8_registry": {
+      "path": "outputs/model_registry/model_v8.json",
+      "sha256": "999bfb8b7823085f50958a21e2212a0e2f914d5586c2295139ed8624aa68998a"
+    }
+  },
+  "clinical_use_status": {
+    "diagnostic_use": false,
+    "medical_advice": false,
+    "patient_decision_making": false
+  },
+  "core_rules": {
+    "prediction_hash_timestamp_required_before_labels": true,
+    "predictions_saved_before_future_labels_opened": true,
+    "predictions_sha256_required_before_labels": true
+  },
+  "current_git_commit": "57abdd9a7a2ea08c36cfeb78dae8deb9ec669d1f",
+  "current_git_commit_before_update": "57abdd9a7a2ea08c36cfeb78dae8deb9ec669d1f",
+  "final_validation": {
+    "earliest_acceptable_snapshot": "2027-01-01_or_later",
+    "final_validation_complete": false,
+    "independent_final_test": false,
+    "official_final_model": false,
+    "sealed_final_test_exists": false,
+    "status": "not_run"
+  },
+  "final_test_evaluated": false,
+  "final_validation_status": "SEALED_WAITING_FOR_FUTURE_DATA",
+  "forbidden_final_test_sources": [
+    "already_opened_2022_snapshot",
+    "already_opened_2024_snapshot",
+    "already_opened_july_2026_snapshot",
+    "already_opened_1000_record_development_cohort"
+  ],
+  "frozen_models": {
+    "original_v9": {
+      "registry_path": "outputs/model_registry/model_v9_original.json",
+      "registry_sha256": "d01c8089e972ff37f4f9ca0134213261b83fc69f82dee3be2df18d8485a689db",
+      "status": "frozen"
+    },
+    "v8": {
+      "registry_path": "outputs/model_registry/model_v8.json",
+      "registry_sha256": "999bfb8b7823085f50958a21e2212a0e2f914d5586c2295139ed8624aa68998a",
+      "status": "frozen"
+    },
+    "v9_1": {
+      "independent_final_test": false,
+      "official_final_model": false,
+      "registry_path": "outputs/model_registry/model_v9_1.json",
+      "registry_sha256": "c65cb451b114304744768d03a39bb2d299773a7aeb3953b7e1fe5705b69e2625",
+      "status": "strongest_internal_development_candidate"
+    }
+  },
+  "future_completion_gate": {
+    "answer_metadata_path": "outputs/final_validation/future_answer_snapshot_metadata.json",
+    "evaluator_path": "src/variant_time_machine/future_validation_evaluator.py",
+    "final_metrics_path": "outputs/final_validation/v9_1_final_metrics.json",
+    "final_report_path": "outputs/final_validation/v9_1_final_report.md",
+    "final_result_git_anchor_path": "outputs/final_validation/v9_1_final_result_git_anchor.json",
+    "labeled_outcomes_path": "outputs/final_validation/future_labeled_outcomes.csv",
+    "prediction_commitment_git_anchor_path": "outputs/final_validation/v9_1_prediction_git_anchor.json",
+    "prediction_commitment_path": "outputs/final_validation/v9_1_prediction_commitment.json",
+    "status_is_computed_from_append_only_outputs": true,
+    "static_lock_must_never_be_edited_to_complete": true
+  },
+  "future_candidate_cohort": {
+    "builder_path": "src/variant_time_machine/future_candidate_cohort.py",
+    "builder_sha256": "5998a1813418b034be1d77788df41f5b9a084155e2823e809764e96a8fd49697",
+    "canonical_serialization": "Python csv.DictWriter, fixed declared columns, QUOTE_MINIMAL, numeric Variation-ID order, compact sorted ASCII JSON arrays, UTF-8, LF line endings",
+    "frozen_answer_rule": [
+      "Variation ID must be in the sealed predictor membership",
+      "nonempty canonical Allele ID set must exactly match predictor identity",
+      "answer scope must be exclusively germline",
+      "aggregate germline classification must be unambiguous and map to one frozen clear benign-direction or pathogenic-direction outcome",
+      "missing, unresolved, conflicting, identity-changed, and scope-changed candidates remain accounted for and are never replaced"
+    ],
+    "frozen_identity_fields": [
+      "variation_id",
+      "predictor_snapshot_date",
+      "predictor_allele_ids",
+      "predictor_gene_tokens",
+      "candidate_component_sha256",
+      "predictor_identity_sha256"
+    ],
+    "future_outcome_labels_used": false,
+    "gene_component_rule": "Normalize gene tokens with NFKC and uppercase; split on comma, semicolon, or pipe; remove empty, dash, and NOT PROVIDED; connect all otherwise-eligible July candidates transitively through shared tokens before prior-exposure exclusions.",
+    "membership_depends_on_future_outcomes": false,
+    "membership_materialized": false,
+    "membership_materialization_deadline": "Before any January 2027-or-later answer archive is opened, parsed, previewed, indexed, or queried",
+    "membership_rule": [
+      "Aggregate all July 2026 rows by canonical numeric Variation ID before filtering",
+      "Require the complete aggregate germline clinical-significance set to equal Uncertain significance",
+      "Require aggregate origin scope to equal germline",
+      "Require a nonempty canonical Allele ID set",
+      "Require at least one usable normalized predictor-time gene token",
+      "Build the complete candidate gene-component graph before exclusions",
+      "Exclude every component containing a prior Variation ID or touching a prior-exposure gene token",
+      "Include every remaining candidate without class balancing, probability filtering, fixed-count selection, or later-outcome filtering"
+    ],
+    "predictor_archive": {
+      "path": "data/raw/clinvar/variant_summary_2026-07.txt.gz",
+      "sha256": "b3da921c707ff50cb4822f04d961834a9e89ef864b4c28bb5308245b93ac4077",
+      "size_bytes": 439937684,
+      "source_url": "https://ftp.ncbi.nlm.nih.gov/pub/clinvar/tab_delimited/archive/variant_summary_2026-07.txt.gz"
+    },
+    "predictor_snapshot_date": "2026-07-02",
+    "prior_exposure_scope": "Every project record whose later classification or outcome was computationally or manually accessed before this lock",
+    "prior_exposure_sources": [
+      {
+        "path": "data/processed/clue_score_v1.sqlite3",
+        "sha256": "f7bb23fad7b22febcbe96a5bc03f85ae565f510b76cb5a3ee21e403f4d2f84f2"
+      },
+      {
+        "path": "data/processed/resolved_direction_v2.sqlite3",
+        "sha256": "d9d66ba2384f2d9e0b8cb55be43432f8e02fdd8fcd70ecd2266d65e52af73a04"
+      },
+      {
+        "path": "outputs/ai_temporal_v7/temporal_test_predictions.csv",
+        "sha256": "77bb9306750f066fd16b117100450ba04db41ba85aabe17ce36907f06ef152c2"
+      },
+      {
+        "path": "outputs/ai_temporal_v8/temporal_test_predictions.csv",
+        "sha256": "13d366749fa913accbced30ac574232fd9f56c695691b96e64b11d2a59427f54"
+      },
+      {
+        "path": "data/pilot_results/pilot_results.csv",
+        "sha256": "ce1c5e7b0de5e45604d557c98ff0496e9e6476b7f089acb5afcb015bdebec5e1"
+      },
+      {
+        "path": "data/pilot_results/batch_manifest.json",
+        "sha256": "49a02fe8abbef2847cdd2de8d98ccffe3b91716f4076fabc2ddeb3aa7cac6492"
+      },
+      {
+        "path": "data/manual_review/pilot_workspace.json",
+        "sha256": "7a5358cb0e570d3e179d1a98bfa19581b52abaee3380533f315ff77051c5b1f8"
+      },
+      {
+        "path": "data/manual_review/vcv_history/VCV000000002/manifest.json",
+        "sha256": "0397152391bee200c4b21dbf0cb5470d920e29bd5b1e091d0875bcd2bbc07615"
+      },
+      {
+        "path": "data/manual_review/vcv_history/VCV000000005/manifest.json",
+        "sha256": "f5a682023e06dfb7db32bfa7e84779ccc14862da2355d6c93b5a0815b911e057"
+      },
+      {
+        "path": "data/manual_review/vcv_history/VCV000014026/manifest.json",
+        "sha256": "e402a9d1244d4714a36655bf425fe83c3cb8f71ec87686caf37018eb09b06f74"
+      }
+    ],
+    "required_before_future_labels": [
+      "canonical candidate membership file and SHA-256",
+      "canonical prior-exclusion ledger and SHA-256",
+      "unlabeled 64-feature table and SHA-256",
+      "one frozen V9.1 prediction per candidate and SHA-256",
+      "metric-recomputing evaluator and SHA-256",
+      "externally published prediction commitment and a separate Git anchor naming the commit that contains the byte-identical commitment"
+    ],
+    "status": "DETERMINISTIC_DEFINITION_FROZEN_NOT_YET_MATERIALIZED"
+  },
+  "integrity": {
+    "algorithm": "SHA-256",
+    "canonicalization": "JSON with sorted keys, compact separators, ASCII encoding, and integrity.payload_sha256 omitted",
+    "payload_sha256": "2b5bb25772701cc636b319f641ac91df6b7f3a2ae8551dda2bc1c7f7cc256ffb"
+  },
+  "january_2027_checklist": [
+    "Confirm official ClinVar snapshot exists.",
+    "Confirm it has not previously been accessed by the project.",
+    "Record source URL, release date, and SHA-256.",
+    "Download safely.",
+    "Build candidate feature table from allowed old information only.",
+    "Do not load final outcome labels yet.",
+    "Run frozen V9.1 candidate.",
+    "Save predictions.",
+    "Hash predictions with SHA-256.",
+    "Commit or otherwise externally timestamp prediction hashes.",
+    "Only then extract January 2027-or-later labels.",
+    "Evaluate once.",
+    "Report metrics honestly.",
+    "Compare to baselines where fair.",
+    "Do not tune the model after seeing labels.",
+    "If a bug requires rerun, document the bug, changed code, old hash, new hash, and reason."
+  ],
+  "lock_created_at_utc": "2026-08-10T22:49:25Z",
+  "lock_updated_at_utc": "2026-08-11T00:46:42Z",
+  "lock_id": "v9_1_future_validation_lock",
+  "opened_development_cohort": {
+    "independent_final_test_eligible": false,
+    "models_using_or_analyzing_labels": [
+      "V8",
+      "Original V9",
+      "V9.1"
+    ],
+    "opened": true,
+    "records": 1000
+  },
+  "project_name": "Variant Time Machine",
+  "prohibited_actions": [
+    "train or search V10, V11, or another model on the opened cohort and call it independent evidence",
+    "modify, refit, recalibrate, or replace the frozen V9.1 artifact",
+    "tune either threshold",
+    "inspect a future outcome label before the prediction commitment",
+    "change membership or answer rules after future outcomes are visible",
+    "describe V9.1 development evidence as an independent final result"
+  ],
+  "schema_version": 1,
+  "snapshot_policy": {
+    "earliest_acceptable_future_outcome_snapshot": "2027-01-01",
+    "future_snapshot_must_be_official_clinvar": true,
+    "future_snapshot_must_be_unopened_before_prediction_commitment": true,
+    "snapshots_already_accessed": [
+      {
+        "accessed": true,
+        "independent_final_test_eligible": false,
+        "label": "January 2022",
+        "release_date": "2022-01-06"
+      },
+      {
+        "accessed": true,
+        "independent_final_test_eligible": false,
+        "label": "January 2024",
+        "release_date": "2024-01-04"
+      },
+      {
+        "accessed": true,
+        "independent_final_test_eligible": false,
+        "label": "July 2026",
+        "release_date": "2026-07-02"
+      }
+    ]
+  },
+  "v9_1_candidate": {
+    "artifact_path": "outputs/v9_1_development/model.joblib",
+    "artifact_sha256": "0d7a19a6289041daf79e56e7e407aa735d691742f01537ef64efbcb937533c13",
+    "artifact_size_bytes": 2801028,
+    "candidate_name": "V9.1",
+    "candidate_manifest_path": "outputs/final_validation/v9_1_candidate_manifest.json",
+    "candidate_manifest_sha256": "a65a5af47489a4ffd6555e8a418d7bf8f7e046602db91cd7c559c8d1be06cb8c",
+    "frozen_primary_threshold": 0.5,
+    "frozen_candidate_selection_rules": {
+      "path": "config/v9_1.json",
+      "primary_metric": "component_weighted_balanced_accuracy",
+      "selected_configuration": "depth_None_min_5_class_balanced",
+      "selected_family": "extra_trees",
+      "selection_order": [
+        "leakage_audit_pass",
+        "component_weighted_balanced_accuracy",
+        "macro_f1_within_0.005",
+        "pathogenic_recall",
+        "brier_score",
+        "bootstrap_and_fold_stability",
+        "interpretability",
+        "simplicity"
+      ],
+      "sha256": "5c7a68036ae6f3c507e208dc42d78be5edafe5e7a00961467fe055f31c233ce5"
+    },
+    "frozen_feature_list": {
+      "ordered_features": [
+        "consequence_loss_of_function",
+        "consequence_canonical_splice",
+        "consequence_missense",
+        "consequence_synonymous",
+        "consequence_inframe_indel",
+        "consequence_noncoding",
+        "consequence_unrecognized",
+        "variant_type_single_nucleotide_variant",
+        "variant_type_deletion",
+        "variant_type_duplication",
+        "variant_type_insertion",
+        "variant_type_indel",
+        "variant_type_microsatellite",
+        "variant_type_copy_number_gain",
+        "variant_type_copy_number_loss",
+        "variant_type_inversion",
+        "variant_type_other",
+        "review_criteria_provided_single_submitter",
+        "review_criteria_provided_multiple_submitters_no_conflicts",
+        "review_criteria_provided_conflicting_interpretations",
+        "review_no_assertion_criteria_provided",
+        "review_no_assertion_provided",
+        "review_reviewed_by_expert_panel",
+        "review_other",
+        "criteria_supplied",
+        "multiple_submitters_no_conflict",
+        "conflicting_interpretations",
+        "expert_panel",
+        "log1p_submitter_count",
+        "log1p_evaluation_age_days",
+        "evaluation_age_missing",
+        "log1p_rcv_count",
+        "multiple_rcvs",
+        "log1p_source_row_count",
+        "assembly_count",
+        "coordinate_parse_available",
+        "log1p_coordinate_span",
+        "point_variant",
+        "protein_hgvs_present",
+        "coding_hgvs_present",
+        "intronic_hgvs_present",
+        "hgvs_deletion",
+        "hgvs_duplication",
+        "hgvs_insertion",
+        "canonical_splice_text",
+        "missense_chemistry_available",
+        "absolute_hydropathy_change",
+        "signed_hydropathy_change",
+        "absolute_residue_mass_change_scaled",
+        "charge_gain",
+        "charge_loss",
+        "charge_reversal",
+        "polarity_change",
+        "aromatic_gain",
+        "aromatic_loss",
+        "glycine_gain",
+        "glycine_loss",
+        "proline_gain",
+        "proline_loss",
+        "cysteine_gain",
+        "cysteine_loss",
+        "missing_gene",
+        "missing_phenotype_ids",
+        "missing_coordinate"
+      ],
+      "path": "outputs/leakage_audits/v9_1_feature_audit.json",
+      "sha256": "477717fa7aeb04447edcd53fee54c35dc5d706441839d5cef4a6dcfbbe9a9e87"
+    },
+    "frozen_preprocessing": {
+      "function": "v8_features",
+      "path": "src/variant_time_machine/ai_temporal_v8.py",
+      "predictor_snapshot_date_argument": "2026-07-02",
+      "sha256": "bc309f548a18cdf70d442e2c398ae61516a31b862253c5781ea399e72e9351bb"
+    },
+    "model_registry_path": "outputs/model_registry/model_v9_1.json",
+    "model_registry_sha256": "c65cb451b114304744768d03a39bb2d299773a7aeb3953b7e1fe5705b69e2625",
+    "primary_threshold_exact": "0.4999999999999998",
+    "reported_primary_threshold": "0.5",
+    "safety_threshold": 0.37,
+    "safety_threshold_report_only_exact": "0.3699999999999999",
+    "safety_threshold_use": "report-only"
+  },
+  "warning": "Changing the model after inspecting future labels invalidates the sealed test."
+}
