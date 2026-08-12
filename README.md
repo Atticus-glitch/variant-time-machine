@@ -12,7 +12,17 @@ Variant Time Machine is a computational genetics research project that asks whet
 
 The broader long-term question also includes variants that remain uncertain, but the current resolved-outcome experiments do not answer that question.
 
-## Current Status
+## Current Scientific Status
+
+- V8 is frozen and strongest by raw accuracy on the opened retrospective cohort.
+- V9.1 is frozen as the strongest internal-development candidate.
+- V9.1 improved pathogenic recall but did not clearly beat V8 overall.
+- No independent final validation has been completed.
+- Future validation is locked for a genuinely unopened January 2027-or-later snapshot.
+- This project is research and education only. It is not medical advice.
+
+The detailed model history below preserves results from each stage instead of replacing
+earlier evidence with the latest version.
 
 The project now has indexed January 2022 and January 2024 ClinVar summary snapshots. Frozen **Clue Score V1** and **Resolved Direction V2** remain available as hand-scored baselines. The neural experiments were deliberately preserved rather than overwritten:
 
@@ -219,15 +229,12 @@ The command-line workflow confirms the small API request and asks again before s
 
 ## Current Milestone
 
-**Final Validation Planning.** Preserve V8 as the strongest frozen retrospective-looking
-result and V9.1 as the strongest internal-development candidate. Do not tune another
-model against the opened 1,000 labels.
-
-The next implementation step is a predictor-only July 2026 candidate builder, a complete
-prior-ID/component exclusion ledger, and a one-time evaluator that is frozen and pushed
-before later labels are accessed. Then wait for a genuinely later official ClinVar
-snapshot, obtain dashboard approval for the transfer, seal predictions, and evaluate
-once. Until that data and evaluator exist, final validation remains pending.
+**Presentation and Mentorship.** Preserve V8 as the strongest frozen retrospective-looking
+result and V9.1 as the strongest internal-development candidate. The Future Validation
+Lock, predictor-only cohort definition, and one-time evaluator are frozen and published.
+The current work is explanation, mentor feedback, and science fair preparation, not
+model tuning. Final validation remains pending until a genuinely unopened official
+January 2027-or-later ClinVar snapshot is available.
 
 ## Reproducibility
 

@@ -126,6 +126,27 @@ def test_dashboard_copy_has_no_rendering_placeholders_or_false_claims(
     assert "for medical use" not in combined.casefold()
 
 
+def test_explanation_packet_links_and_documents_load(client: FlaskClient) -> None:
+    documents = {
+        "thirty_second_explanation.md": "Thirty-Second Explanation",
+        "three_minute_explanation.md": "Three-Minute Explanation",
+        "judge_q_and_a.md": "Judge Questions and Answers",
+        "v8_vs_v9_1_tradeoff.md": "V8 vs. V9.1: The Tradeoff",
+        "future_validation_summary.md": "Future Validation Summary",
+        "limitations_and_no_medical_advice.md": "Limitations and No Medical Advice",
+        "mentor_summary.md": "Variant Time Machine: Mentor Summary",
+    }
+    homepage = client.get("/").get_data(as_text=True)
+    assert "Explain This Project" in homepage
+    for filename, title in documents.items():
+        route = f"/application_packet/{filename}"
+        assert f'href="{route}"' in homepage
+        response = client.get(route)
+        assert response.status_code == 200
+        assert title in response.get_data(as_text=True)
+    assert client.get("/application_packet/not_in_packet.md").status_code == 404
+
+
 def test_homepage_and_api_fail_closed_when_future_lock_is_invalid(
     client: FlaskClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:

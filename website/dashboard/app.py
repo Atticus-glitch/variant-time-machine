@@ -184,6 +184,24 @@ from variant_time_machine.vcv_history_store import (  # noqa: E402
 SYNTHETIC_NOTICE = "Synthetic example data. Not real scientific results."
 EXAMPLE_DATA_PATH = PROJECT_ROOT / "data" / "example_variants.csv"
 NOTEBOOK_PATH = PROJECT_ROOT / "research" / "research-notebook.md"
+APPLICATION_PACKET_DIR = PROJECT_ROOT / "application_packet" / "variant_time_machine"
+APPLICATION_PACKET_FILES = frozenset(
+    {
+        "future_validation_summary.md",
+        "github_and_dashboard_links.md",
+        "judge_q_and_a.md",
+        "limitations_and_no_medical_advice.md",
+        "mentor_summary.md",
+        "one_page_abstract.md",
+        "project_timeline.md",
+        "ten_minute_judge_explanation.md",
+        "thirty_second_explanation.md",
+        "three_minute_explanation.md",
+        "v8_vs_v9_1_tradeoff.md",
+        "voice_check.md",
+        "what_i_need_feedback_on.md",
+    }
+)
 PILOT_BATCH_MAX_BYTES = 100_000_000
 PILOT_BATCH_MAX_CANDIDATES = 10
 PILOT_BATCH_MANIFEST_MAX_BYTES = 1024 * 1024
@@ -675,6 +693,7 @@ def create_app(test_config: dict[str, Any] | None = None) -> Flask:
         ),
         V9_1_DEVELOPMENT_DIR=PROJECT_ROOT / "outputs" / "v9_1_development",
         FINAL_VALIDATION_ROOT=PROJECT_ROOT,
+        APPLICATION_PACKET_DIR=APPLICATION_PACKET_DIR,
         V8_DOWNLOADS={
             "v8_public_summary.json": PROJECT_ROOT
             / "outputs"
@@ -1632,6 +1651,12 @@ def create_app(test_config: dict[str, Any] | None = None) -> Flask:
     @app.get("/overview.html")
     def overview_page():
         return send_from_directory(Path(__file__).parent, "overview.html")
+
+    @app.get("/application_packet/<filename>")
+    def application_packet_file(filename: str):
+        if filename not in APPLICATION_PACKET_FILES:
+            return jsonify({"error": "Unknown explanation packet document."}), 404
+        return send_from_directory(Path(app.config["APPLICATION_PACKET_DIR"]), filename)
 
     @app.get("/variant_lookup.html")
     def variant_lookup_page():

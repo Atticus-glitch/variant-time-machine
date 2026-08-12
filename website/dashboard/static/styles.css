@@ -16,6 +16,33 @@
   --shadow: 0 12px 32px rgba(18, 33, 43, 0.08);
 }
 
+.packet-link-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.8rem;
+}
+
+.packet-link-grid a {
+  display: grid;
+  gap: 0.35rem;
+  padding: 1rem;
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-left: 5px solid var(--cyan);
+  border-radius: 10px;
+  text-decoration: none;
+}
+
+.packet-link-grid a:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow);
+}
+
+.packet-link-grid span {
+  color: var(--muted);
+}
+
 .comparison-card-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));

@@ -1,0 +1,3 @@
+# Thirty-Second Explanation
+
+A variant in ClinVar can be uncertain at one point and later move toward a clear benign or pathogenic classification. My project asks whether an older ClinVar snapshot could have predicted that direction for variants already known to become clear later. On the same 1,000 opened records, V8 had 87.12% balanced accuracy. V9.1 reached 88.38% and missed fewer pathogenic-direction cases, but caused more false alarms. That is not a clear win, and V9.1 used opened labels during development. So it is only an internal candidate. The real test must use a genuinely unopened January 2027-or-later snapshot, with predictions locked and publicly timestamped first. This does not predict disease risk or whether a VUS will resolve.
