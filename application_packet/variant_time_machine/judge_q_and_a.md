@@ -130,7 +130,7 @@
 
 33. **What did OpenCode or other AI assistance help with?**
 
-   No. I used OpenCode as coding, editing, and testing assistance. It helped carry out and check work, but it did not independently choose the scientific question or take responsibility for the constraints, decisions, interpretation, or claims; I did.
+   I used OpenCode as coding, editing, and testing assistance. It helped carry out and check work, but it did not independently choose the scientific question or take responsibility for the constraints, decisions, interpretation, or claims; I did.
 
 34. **What would you improve next?**
 
