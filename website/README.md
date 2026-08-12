@@ -1,5 +1,13 @@
 # Website
 
-`dashboard/` contains a local development dashboard for inspecting project progress, synthetic pipeline behavior, system status, and research notes. It is not the final public website.
+`dashboard/` contains the local Flask dashboard for technical exploration and review.
 
-The future public website will explain the research question, historical evaluation, evidence used by models, individual example predictions, uncertainty, and limitations. It will not provide patient-specific interpretation or medical advice. Public website implementation will begin only after the matching dataset and evaluation are verified.
+GitHub Pages publishes a separate static copy of the guided public home. The build copies
+only the public project story, its CSS, and the application packet. It does not publish
+the local Flask API, interactive review tools, raw ClinVar data, frozen model artifact,
+or local databases. Technical-detail links on the public site open the matching public
+GitHub reports instead.
+
+After the deployment workflow succeeds, the public site is available at:
+
+`https://atticus-glitch.github.io/variant-time-machine/`

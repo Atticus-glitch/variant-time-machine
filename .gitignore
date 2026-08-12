@@ -12,6 +12,7 @@ __pycache__/
 htmlcov/
 build/
 dist/
+site/
 
 # Editors and operating systems
 .idea/

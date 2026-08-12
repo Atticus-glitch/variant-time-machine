@@ -159,6 +159,14 @@ After installing into `.venv312`, start the dashboard from the repository root:
 
 The server opens the guided **Variant Time Machine** home page at `http://127.0.0.1:5000/`. Use `.venv312/bin/python scripts/start_dashboard.py --no-browser` when automatic browser opening is not wanted. Until the Python 3.12 migration succeeds, `.venv/bin/python scripts/start_dashboard.py` is only a temporary current fallback; it uses Python 3.14.4 and must not be described as Python 3.12.
 
+## Public Website
+
+The static public version is deployed by GitHub Actions to GitHub Pages. It publishes the
+guided project story and application packet without exposing the local Flask API,
+interactive review tools, raw ClinVar data, local databases, or model artifact. After a
+successful deployment, open `https://atticus-glitch.github.io/variant-time-machine/` in
+an incognito browser.
+
 Normal pilot research happens in the **Version History Explorer**. Its optional gene search uses current ESearch plus individual ESummary lookups for at most five candidates. The history itself uses EFetch: it first requests the unversioned VCV to learn the latest official version, then offers all versions, a custom inclusive range, or endpoints (version 1 and latest). It accepts only canonical uppercase `VCV#########` or `VCV#########.version` input; in the dashboard, a supplied suffix is validated but the current lookup still resolves the unversioned accession before history planning. Exact versioned EFetch responses are checked against the requested `.version`.
 
 Each approved exploration uses only official NCBI endpoints, at most 25 historical version requests, sequential 0.34-second pacing, a 10-second connect and 30-second read timeout, and two limited retries for connection/read failures or HTTP 429, 500, 502, 503, and 504 responses. Every response has a 10 MiB hard cap (approximately 10 MB), and the complete exploration has a 50 MiB hard cap. Cancellation is checked between requests; it cannot interrupt the active HTTP request. There is no full-archive control.
