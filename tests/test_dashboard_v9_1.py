@@ -86,20 +86,22 @@ def test_final_validation_is_pending_and_homepage_is_honest(
     )
 
     homepage = client.get("/").get_data(as_text=True)
-    assert "V8 accuracy" in homepage and "89.5%" in homepage
-    assert "V9.1 accuracy" in homepage and "87.5%" in homepage
-    assert "V8 false negatives" in homepage and ">31<" in homepage
-    assert "V9.1 false negatives" in homepage and ">19<" in homepage
-    assert "Independent final test" in homepage
-    assert "V9.1 is development-only" in homepage
-    assert "Future Validation" in homepage
+    assert (
+        "Best frozen retrospective-looking result" in homepage and "89.5%" in homepage
+    )
+    assert "Best internal-development candidate" in homepage and "87.5%" in homepage
+    assert "False negatives" in homepage and ">31<" in homepage
+    assert "False negatives" in homepage and ">19<" in homepage
+    assert "Final validation" in homepage
+    assert "not a final model" in homepage
+    assert "Future Validation Lock" in homepage
     assert 'id="future-validation-lock-status">SEALED<' in homepage
     assert (
         "waiting for a genuinely unopened January 2027-or-later ClinVar snapshot"
         in homepage
     )
-    assert "Do not use the opened 1,000-record development cohort" in homepage
-    assert "Predictions must be saved and hashed before future labels" in homepage
+    assert "cannot be reused as independent final validation" in homepage
+    assert "Hash and commit the predictions" in homepage
     assert "Changing the model after inspecting future labels invalidates" in homepage
 
 
@@ -137,7 +139,7 @@ def test_explanation_packet_links_and_documents_load(client: FlaskClient) -> Non
         "mentor_summary.md": "Variant Time Machine: Mentor Summary",
     }
     homepage = client.get("/").get_data(as_text=True)
-    assert "Explain This Project" in homepage
+    assert "Documents for teachers, mentors, judges, and applications" in homepage
     for filename, title in documents.items():
         route = f"/application_packet/{filename}"
         assert f'href="{route}"' in homepage

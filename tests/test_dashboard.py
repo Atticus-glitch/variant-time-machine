@@ -42,28 +42,34 @@ def client(dashboard_app: Flask) -> FlaskClient:
 
 
 def test_dashboard_homepage_and_assets_load(client: FlaskClient) -> None:
-    """The dashboard shell and its local assets should be available."""
+    """The guided home and retained dashboard assets should be available."""
     response = client.get("/")
     assert response.status_code == 200
     page = response.get_data(as_text=True)
-    assert "Variant Time Machine" in page
-    assert "Project Status" in page
-    assert "Final Validation Planning" in page
-    assert "V8 Frozen Result and V9.1 Candidate" in page
-    assert "Best frozen retrospective-looking result" in page
-    assert "Do not claim V9.1 clearly beats V8" in page
-    assert "Project Progress" in page
-    assert "Live ClinVar Connection" in page
-    assert "Fake Example Dataset" in page
-    assert "What Each Folder Does" in page
-    assert "January 2027 Future Validation Checklist" in page
-    assert "Computer Status" in page
-    assert "Data Transfer Safety" in page
-    assert "Current Pilot Variant" in page
-    assert "Latest Research Note" in page
-    assert SYNTHETIC_NOTICE in page
+    for heading in (
+        "Variant Time Machine",
+        "What the project is actually trying to do",
+        "The main result, without hiding the tradeoff",
+        "What V9.1 improved, and what got worse",
+        "Practice is useful. It is not the final exam.",
+        "A timestamped promise before the answers exist",
+        "Words that make the rest of the project easier to read",
+        "The original dashboard is still here, just not in the way first",
+        "Documents for teachers, mentors, judges, and applications",
+        "Project record and current boundary",
+    ):
+        assert heading in page
+    assert page.index("What the project is actually trying to do") < page.index(
+        "The main result, without hiding the tradeoff"
+    )
+    assert page.index("The main result, without hiding the tradeoff") < page.index(
+        "Practice is useful. It is not the final exam."
+    )
+    assert "Not medical advice." in page
+    assert "/static/guided.css" in page
 
     assert client.get("/static/styles.css").status_code == 200
+    assert client.get("/static/guided.css").status_code == 200
     assert client.get("/static/app.js").status_code == 200
     assert client.get("/static/lookup.js").status_code == 200
     assert client.get("/static/workspace.js").status_code == 200
@@ -152,14 +158,14 @@ def test_version_history_explorer_page_has_safety_copy_and_navigation(
     explorer = client.get("/version_history.html")
     assert explorer.status_code == 200
     assert "Version History" in explorer.get_data(as_text=True)
-    assert '<a href="/version_history.html">Version History</a>' in home
+    assert 'href="/version_history.html"' in home
     assert '<a href="/version_history.html">Version History</a>' in pilot
 
 
 def test_dashboard_pages_share_navigation_and_accessibility(
     client: FlaskClient,
 ) -> None:
-    """Every page should expose one global IA without local anchors in the nav."""
+    """The guided home and retained dashboard pages remain accessible."""
     routes = [
         "/",
         "/overview.html",
@@ -176,6 +182,48 @@ def test_dashboard_pages_share_navigation_and_accessibility(
         "/v8_results.html",
         "/v8_review.html",
     ]
+    home = client.get("/").get_data(as_text=True)
+    guided_nav = re.search(r'<nav class="guided-nav".*?</nav>', home, re.DOTALL)
+    assert guided_nav is not None
+    for label in (
+        "Home",
+        "Story",
+        "Results",
+        "Tradeoff",
+        "Validation",
+        "Learn",
+        "Details",
+        "Packet",
+        "Links",
+    ):
+        assert f">{label}</a>" in guided_nav.group()
+    assert 'class="skip-link" href="#main-content"' in home
+    assert '<main id="main-content"' in home
+
+    for route in (
+        "/v8_results.html",
+        "/v9_results.html",
+        "/v9_tradeoff.html",
+        "/v9_training.html",
+        "/model_versions.html",
+        "/v9_explorer.html",
+        "/historical_variants.html",
+        "/prediction_explorer.html",
+        "/v8_review.html",
+        "/version_history.html",
+        "/research_timeline.html",
+        "/historical_dataset.html",
+        "/api/v9-1/download/same_record_comparisons.csv",
+        "/api/v9-1/download/bootstrap_intervals.json",
+        "/api/v9-1/download/feature_ablation.csv",
+        "/api/v9-1/download/feature_audit.json",
+        "/api/v9-1/download/run_manifest.json",
+        "/api/v8/download/v8_protocol_audit.json",
+    ):
+        assert f'href="{route}"' in home
+        assert client.get(route).status_code == 200, route
+
+    legacy_routes = routes[1:]
     primary = ["Overview", "Variants", "Results", "Models", "Error Review", "Timeline"]
     tools = [
         "Version History",
@@ -185,13 +233,12 @@ def test_dashboard_pages_share_navigation_and_accessibility(
         "Current Lookup",
         "Project Status",
     ]
-    for route in routes:
+    for route in legacy_routes:
         page = client.get(route).get_data(as_text=True)
         nav = re.search(r'<nav class="workspace-nav".*?</nav>', page, re.DOTALL)
         assert nav is not None, route
         assert all(f">{label}</a>" in nav.group() for label in primary), route
         assert all(label in nav.group() for label in tools), route
-        assert 'href="#' not in nav.group(), route
         assert nav.group().count('aria-current="page"') == 1, route
         assert 'class="skip-link" href="#main-content"' in page, route
         assert '<main id="main-content"' in page, route

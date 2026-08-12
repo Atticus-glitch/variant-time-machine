@@ -1,6 +1,10 @@
 # Local Development Dashboard
 
-This local Flask site starts at **Overview**, the canonical guide to the research question, evidence, and review flow. It keeps preliminary results, exact VCV history retrieval, manual review, and development status distinct; it is not a medical tool.
+This local Flask site starts at **Variant Time Machine**, a guided public-facing project
+story. It leads with the research question, V8 and V9.1 tradeoff, validation boundary,
+Future Validation Lock, learning terms, and application packet. The older technical
+dashboard pages remain available under **Explore the data and technical details**; the
+site is not a medical tool.
 
 ## Start the Dashboard
 
@@ -14,10 +18,10 @@ After the documented Python 3.12 installation succeeds, that command is recommen
 The current `.venv` is Python 3.14.4, not Python 3.12; use
 `.venv/bin/python scripts/start_dashboard.py` only as a temporary fallback.
 
-Overview normally opens automatically at:
+The guided project home normally opens automatically at:
 
 ```text
-http://127.0.0.1:5000/overview.html
+http://127.0.0.1:5000/
 ```
 
 To start without opening a browser:
@@ -39,6 +43,13 @@ Press `Ctrl+C` in the server terminal when you want to stop it.
 The initial latest-version lookup is separate from the maximum 25 historical requests. Requests use 0.34-second sequential pacing, 10-second connect and 30-second read timeouts, and two limited retries for connection/read errors and selected transient statuses. Each response has a 10 MiB hard cap (approximately 10 MB); one exploration has a 50 MiB hard cap. Only official NCBI ESearch, ESummary, and EFetch endpoints are used in this workflow. The separate Data Setup utility controls the fixed archived summary pair.
 
 ## Site Structure
+
+- **Home** (`/`) is the guided site. Its anchored navigation follows the project story:
+  Home, Story, Results, Tradeoff, Validation, Learn, Details, Packet, and Links.
+- **Details** on the home page preserves links to the existing registry, V8/V9.1 result
+  pages, case explorers, review workflows, files, figures, and checks.
+- **Application Packet** on the home page links the student-facing abstract, mentor,
+  judge, timeline, limitation, and future-validation materials.
 
 - **Learn the Dashboard / Overview** is the canonical start. It states the purpose, explains the V8/V9.1 tradeoff and validation terms, and gives the three-step flow: find a variant, inspect evidence, and investigate history.
 - **Variants** searches the full local two-release index in a compact six-column table; complete snapshot fields remain in the selected detail panel.

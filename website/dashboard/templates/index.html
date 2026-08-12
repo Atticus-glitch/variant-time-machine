@@ -5,335 +5,377 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta
       name="description"
-      content="Beginner-friendly local research dashboard for Variant Time Machine"
+      content="A guided historical ClinVar research project about later classification direction"
     >
-    <title>Project Status | Variant Time Machine</title>
+    <title>Variant Time Machine</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
-    <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='guided.css') }}">
   </head>
-  <body>
+  <body class="guided-site">
     <a class="skip-link" href="#main-content">Skip to main content</a>
-    <header class="site-header">
-      <div class="header-grid">
-        <div>
-          <p class="eyebrow">Variant Time Machine</p>
-          <h1 id="project-name">Project Status</h1>
-          <p class="subtitle">
-            The current research result, its boundary, and the next practical step.
-          </p>
-        </div>
-        <div class="milestone-card">
-          <span>Current milestone</span>
-          <strong id="current-milestone">Final Validation Planning</strong>
-          <small>Preliminary research; not a medical tool</small>
+    <header class="guided-header" id="home">
+      <div class="guided-shell">
+        <nav class="guided-nav" aria-label="Main navigation">
+          <a class="guided-wordmark" href="#home">Variant Time Machine</a>
+          <div class="guided-nav-links">
+            <a href="#home">Home</a>
+            <a href="#story">Story</a>
+            <a href="#results">Results</a>
+            <a href="#tradeoff">Tradeoff</a>
+            <a href="#validation">Validation</a>
+            <a href="#learn">Learn</a>
+            <a href="#details">Details</a>
+            <a href="#packet">Packet</a>
+            <a href="#links">Links</a>
+          </div>
+        </nav>
+        <div class="guided-hero">
+          <div>
+            <p class="guided-kicker">Historical ClinVar research</p>
+            <h1>Variant Time Machine</h1>
+            <p class="guided-subtitle">
+              A historical ClinVar project asking whether old uncertainty can predict
+              later reclassification direction.
+            </p>
+            <p class="guided-intro">
+              Some genetic variants in ClinVar are labeled VUS, meaning their
+              significance is uncertain. I look at older ClinVar snapshots and ask
+              whether the information available back then could predict whether a
+              variant later moved benign-direction or pathogenic-direction.
+            </p>
+            <div class="guided-actions">
+              <a class="guided-button" href="#story">Start the story</a>
+              <a class="guided-text-button" href="#details">See technical details</a>
+            </div>
+          </div>
+          <aside class="guided-status-card" aria-label="Current project status">
+            <span>Status</span>
+            <strong>Frozen internal-development candidate</strong>
+            <p>Waiting for future sealed validation.</p>
+            <small id="future-validation-lock-status">{{ future_validation_status }}</small>
+          </aside>
         </div>
       </div>
     </header>
 
-    <nav class="workspace-nav" aria-label="Site navigation">
-      <div class="nav-primary" aria-label="Primary destinations">
-        <a href="/overview.html">Overview</a><a href="/historical_variants.html">Variants</a><a href="/prediction_results.html">Results</a><a href="/model_versions.html">Models</a><a href="/prediction_explorer.html">Error Review</a><a href="/research_timeline.html">Timeline</a>
-      </div>
-      <details class="nav-tools"><summary>Tools</summary><div><a href="/version_history.html">Version History</a><a href="/pilot_results.html">Pilot Results</a><a href="/pilot_workspace.html">Legacy Manual Workspace</a><a href="/historical_dataset.html">Data Setup</a><a href="/variant_lookup.html">Current Lookup</a><a href="/" aria-current="page">Project Status</a></div></details>
-    </nav>
-
-    <main id="main-content">
-      <section class="panel explanation-panel v8-dashboard-summary" aria-labelledby="explanation-title">
-        <div class="section-heading">
-          <div>
-            <p class="section-number">At a glance</p>
-            <h2 id="explanation-title">V8 Frozen Result and V9.1 Candidate</h2>
-          </div>
-        </div>
-        <div class="v8-dashboard-grid">
-          <article><span>Best frozen retrospective-looking result</span><strong>V8</strong></article>
-          <article><span>Strongest internal-development candidate</span><strong>V9.1</strong></article>
-          <article><span>V8 accuracy</span><strong>89.5%</strong></article>
-          <article><span>V8 balanced accuracy</span><strong>87.12%</strong></article>
-          <article><span>V8 false negatives</span><strong>31</strong></article>
-          <article><span>V9.1 accuracy</span><strong>87.5%</strong></article>
-          <article><span>V9.1 balanced accuracy</span><strong>88.38%</strong></article>
-          <article><span>V9.1 false negatives</span><strong>19</strong></article>
-          <article><span>Independent final test</span><strong id="final-test-status">Pending</strong></article>
-          <article><span>Sealed final validation</span><strong id="sealed-validation-status">No unopened test</strong></article>
-          <article><span>Next required action</span><strong id="final-validation-action">Wait for later data</strong></article>
-          <article class="dashboard-action-card"><span>V9.1 development result</span><a class="text-link" href="/v9_results.html">Read the result</a></article>
-          <article class="dashboard-action-card"><span>V8 vs V9.1</span><a class="text-link" href="/v9_tradeoff.html">See the tradeoff</a></article>
-          <article class="dashboard-action-card"><span>Learn the dashboard</span><a class="text-link" href="/overview.html#model-terms">Understand the terms</a></article>
-          <article class="future-validation-card">
-            <span>Future Validation</span>
-            <strong id="future-validation-lock-status">{{ future_validation_status }}</strong>
-            <p id="future-validation-message">{{ future_validation_message }}</p>
-            <p id="future-validation-warning" class="future-validation-warning">{{ future_validation_warning }}</p>
-          </article>
-        </div>
-        <div class="warning-list"><p><strong>V9.1 is development-only.</strong></p><p>Existing 1,000 labels were already opened.</p><p>No clinical or medical use.</p><p>Do not claim V9.1 clearly beats V8.</p></div>
-        <p id="final-validation-headline" class="plain-language-note">Loading sealed final-validation status...</p>
-        <p id="project-explanation" class="visually-hidden">Loading the project boundary...</p>
+    <main id="main-content" class="guided-shell guided-main">
+      <section class="guided-summary-grid" aria-label="Project summary">
+        <article>
+          <p>Best frozen retrospective-looking result</p>
+          <h2>V8</h2>
+          <strong>89.5% accuracy</strong>
+          <span>87.12% balanced accuracy</span>
+        </article>
+        <article>
+          <p>Best internal-development candidate</p>
+          <h2>V9.1</h2>
+          <strong>89.78% pathogenic recall</strong>
+          <span>19 false negatives</span>
+        </article>
+        <article>
+          <p>Final validation</p>
+          <h2>Pending</h2>
+          <strong>January 2027 or later</strong>
+          <span>Genuinely unopened official ClinVar snapshot required</span>
+        </article>
       </section>
 
-      <section class="panel" aria-labelledby="explain-project-title">
-        <div class="section-heading">
-          <div>
-            <p class="section-number">Presentation packet</p>
-            <h2 id="explain-project-title">Explain This Project</h2>
-          </div>
-          <p>Start short, then open the evidence or limitations behind the summary.</p>
-        </div>
-        <div class="packet-link-grid">
-          <a href="/application_packet/thirty_second_explanation.md"><strong>30-second explanation</strong><span>The question, result, and caveat.</span></a>
-          <a href="/application_packet/three_minute_explanation.md"><strong>3-minute explanation</strong><span>The historical setup and January 2027 plan.</span></a>
-          <a href="/application_packet/judge_q_and_a.md"><strong>Judge Q&amp;A</strong><span>Direct answers to likely questions.</span></a>
-          <a href="/application_packet/v8_vs_v9_1_tradeoff.md"><strong>V8 vs V9.1 tradeoff</strong><span>Why fewer misses also meant more false alarms.</span></a>
-          <a href="/application_packet/future_validation_summary.md"><strong>Future validation summary</strong><span>How predictions stay ahead of labels.</span></a>
-          <a href="/application_packet/limitations_and_no_medical_advice.md"><strong>Limitations / no medical advice</strong><span>What the project cannot claim or do.</span></a>
-          <a href="/application_packet/mentor_summary.md"><strong>Mentor summary</strong><span>The evidence and the feedback I need.</span></a>
-        </div>
-      </section>
+      <aside class="guided-medical-note">
+        <strong>Not medical advice.</strong> This model predicts historical ClinVar
+        label movement, not patient disease risk, diagnosis, or treatment.
+      </aside>
 
-      <section class="panel" aria-labelledby="model-validation-title">
-        <div class="section-heading">
-          <div><p class="section-number">Frozen evidence</p><h2 id="model-validation-title">Model Validation and Error Analysis</h2></div>
-          <a class="text-link" href="/model_versions.html">Open Model Versions</a>
+      <section class="guided-section" id="story" aria-labelledby="story-title">
+        <div class="guided-section-heading">
+          <p>01. Project story</p>
+          <h2 id="story-title">What the project is actually trying to do</h2>
         </div>
-        <dl id="model-validation-summary" class="history-grid research-progress-grid"><div><dt>Status</dt><dd>Loading...</dd></div></dl>
-        <div id="model-validation-warnings" class="warning-list"></div>
-      </section>
-
-      <details class="project-detail disclosure-panel">
-        <summary><span><strong>Development, system, and repository detail</strong><small>Live connections, pilot state, safety, progress, files, tasks, and notes</small></span></summary>
-        <div class="disclosure-content">
-
-      <section class="panel" aria-labelledby="current-pilot-title">
-        <div class="section-heading">
+        <div class="guided-story-grid">
           <div>
-            <p class="section-number">One-record workflow</p>
-            <h2 id="current-pilot-title">Current Pilot Variant</h2>
-          </div>
-          <p>Current metadata is not a result. Historical verification remains manual.</p>
-        </div>
-        <dl class="history-grid current-pilot-grid">
-          <div><dt>Variant</dt><dd id="pilot-current-variant">No pilot variant selected</dd></div>
-          <div><dt>Gene</dt><dd id="pilot-current-gene">No pilot variant selected</dd></div>
-          <div><dt>Current Classification</dt><dd id="pilot-current-classification">No pilot variant selected</dd></div>
-          <div><dt>Historical Status</dt><dd id="pilot-historical-status">No historical information investigated</dd></div>
-          <div><dt>Verification Status</dt><dd id="pilot-verification-status">No pilot variant selected</dd></div>
-        </dl>
-        <ol id="pilot-timeline" class="pilot-timeline">
-          <li>No timeline exists until a pilot variant is selected.</li>
-        </ol>
-      </section>
-
-      <section class="panel connection-panel" aria-labelledby="connection-title">
-        <div class="section-heading">
-          <div>
-            <p class="section-number">Live data</p>
-            <h2 id="connection-title">Live ClinVar Connection</h2>
-          </div>
-          <a class="text-link" href="/variant_lookup.html">Open variant lookup</a>
-        </div>
-        <div class="connection-grid">
-          <div>
-            <span class="connection-label">Connection status</span>
-            <strong id="clinvar-connection-status">Not connected</strong>
-            <p id="clinvar-connection-message">
-              No live lookup has been run in this dashboard session.
+            <h3>The problem</h3>
+            <p>
+              ClinVar collects classifications of genetic variants. Some are VUS,
+              or variants of uncertain significance. Over time, some VUS records
+              move toward benign or pathogenic classifications as evidence changes.
             </p>
           </div>
-          <dl class="lookup-summary">
-            <div><dt>Variant</dt><dd id="last-variant">No lookup yet</dd></div>
-            <div><dt>Gene</dt><dd id="last-gene">No lookup yet</dd></div>
-            <div>
-              <dt>Classification</dt>
-              <dd id="last-classification">No lookup yet</dd>
-            </div>
-          </dl>
+          <div>
+            <h3>The idea</h3>
+            <p>
+              I use an older ClinVar snapshot like a question sheet and a later
+              snapshot like an answer key. The model only sees what was available
+              earlier, then predicts which direction the later aggregate label moved.
+            </p>
+          </div>
+          <div>
+            <h3>The catch</h3>
+            <p>
+              The database is not a clean textbook answer key. Labels change,
+              records can be messy, and a model can look impressive if it sees future
+              information or if the test answers were already opened.
+            </p>
+          </div>
         </div>
-      </section>
-
-      <section class="panel history-panel" aria-labelledby="history-title">
-        <div class="section-heading">
-          <div>
-            <p class="section-number">Manual research</p>
-            <h2 id="history-title">Historical Variant Comparison</h2>
-          </div>
-          <a class="text-link" href="/pilot_workspace.html">Open Legacy Manual Workspace</a>
+        <div class="guided-flow" aria-label="Historical prediction flow">
+          <div><span>1</span><strong>Old ClinVar snapshot</strong><p>Start with an uncertain record and older-only information.</p></div>
+          <div aria-hidden="true" class="guided-flow-arrow">&#8594;</div>
+          <div><span>2</span><strong>Model prediction</strong><p>Predict benign-direction or pathogenic-direction movement.</p></div>
+          <div aria-hidden="true" class="guided-flow-arrow">&#8594;</div>
+          <div><span>3</span><strong>Later ClinVar snapshot</strong><p>Compare the frozen prediction with the later aggregate label.</p></div>
         </div>
-        <dl class="history-grid">
-          <div>
-            <dt>Total verified variants</dt>
-            <dd id="verified-total">0</dd>
-          </div>
-          <div>
-            <dt>Variants with classification changes</dt>
-            <dd id="verified-changes">0</dd>
-          </div>
-          <div>
-            <dt>Last verified comparison</dt>
-            <dd id="last-comparison">None yet</dd>
-          </div>
-        </dl>
-        <p class="plain-language-note">
-          The table is intentionally empty until a real variant history is checked
-          against official sources.
+        <p class="guided-boundary">
+          This is narrower than predicting every VUS. The study only includes variants
+          already known, in hindsight, to later reach a clear direction. It does not
+          predict whether a VUS will resolve.
         </p>
       </section>
 
-      <section class="panel" aria-labelledby="research-progress-title">
-        <div class="section-heading">
-          <div>
-            <p class="section-number">Real pilot counts</p>
-            <h2 id="research-progress-title">VCV History Research Progress</h2>
-          </div>
-          <a class="text-link" href="/version_history.html">Open Version History</a>
+      <section class="guided-section" id="results" aria-labelledby="results-title">
+        <div class="guided-section-heading">
+          <p>02. Results</p>
+          <h2 id="results-title">The main result, without hiding the tradeoff</h2>
         </div>
-        <dl id="research-progress" class="history-grid research-progress-grid">
-          <div><dt>Candidates selected</dt><dd>0</dd></div>
-          <div><dt>Current VCV records retrieved</dt><dd>0</dd></div>
-          <div><dt>Histories explored</dt><dd>0</dd></div>
-          <div><dt>Versions retrieved</dt><dd>0</dd></div>
-          <div><dt>Histories with germline changes</dt><dd>0</dd></div>
-          <div><dt>Histories manually verified</dt><dd>0</dd></div>
-          <div><dt>Recorded history transfer</dt><dd>0 bytes</dd></div>
-          <div><dt>Local VCV pilot storage</dt><dd>0 bytes</dd></div>
-          <div><dt>Pilot results file created</dt><dd>No</dd></div>
-          <div><dt>Pilot output bandwidth</dt><dd>0 bytes</dd></div>
-        </dl>
-      </section>
-
-      <section class="panel" aria-labelledby="clue-score-progress-title">
-        <div class="section-heading">
-          <div><p class="section-number">Changed outcomes only</p><h2 id="clue-score-progress-title">Resolved Pathogenic vs Benign</h2></div>
-          <a class="text-link" href="/prediction_results.html">Open Prediction Results</a>
-        </div>
-        <dl id="clue-score-progress" class="history-grid research-progress-grid">
-          <div><dt>Cross-reference records</dt><dd>Loading...</dd></div>
-        </dl>
-        <p class="plain-language-note">Only safely matched records that changed from VUS to a clear pathogenic or benign category are included. This conditional experiment does not predict whether resolution will occur.</p>
-      </section>
-
-      <section class="panel" aria-labelledby="transfer-title">
-        <div class="section-heading">
-          <div>
-            <p class="section-number">Bandwidth guard</p>
-            <h2 id="transfer-title">Data Transfer Safety</h2>
-          </div>
-          <p>No transfer begins until its source, estimated size, and purpose are shown.</p>
-        </div>
-        <dl id="transfer-safety" class="history-grid transfer-grid">
-          <div><dt>Largest planned download</dt><dd>Loading...</dd></div>
-          <div><dt>Current transfer</dt><dd>Loading...</dd></div>
-          <div><dt>Total downloaded</dt><dd>Loading...</dd></div>
-          <div><dt>Storage used</dt><dd>Loading...</dd></div>
-          <div><dt>Large download protection</dt><dd>Loading...</dd></div>
-        </dl>
-      </section>
-
-      <section class="panel progress-panel" aria-labelledby="progress-title">
-        <div class="section-heading">
-          <div>
-            <p class="section-number">01</p>
-            <h2 id="progress-title">Project Progress</h2>
-          </div>
-          <p>These statuses describe development progress, not scientific results.</p>
-        </div>
-        <div id="progress-grid" class="progress-grid" aria-live="polite">
-          <p class="loading">Loading project progress...</p>
-        </div>
-      </section>
-
-      <section class="panel dataset-panel" aria-labelledby="dataset-title">
-        <div class="section-heading">
-          <div>
-            <p class="section-number">02</p>
-            <h2 id="dataset-title">Fake Example Dataset</h2>
-          </div>
-          <p id="dataset-source">Loading source...</p>
-        </div>
-        <p id="dataset-notice" class="synthetic-notice">
-          Synthetic example data. Not real scientific results.
+        <p class="guided-lead">
+          V8 had the best raw accuracy on the opened retrospective cohort. V9.1
+          reduced false negatives and improved pathogenic recall, but it is
+          internal-development only and did not clearly beat V8 overall.
         </p>
-        <p class="table-introduction">
-          This table demonstrates the kind of comparison the project will eventually
-          make. The variant records and outcomes below are examples only.
-        </p>
-        <div class="table-scroll">
-          <table>
-            <thead>
-              <tr>
-                <th scope="col">Variant ID</th>
-                <th scope="col">Gene</th>
-                <th scope="col">Old Classification</th>
-                <th scope="col">New Classification</th>
-                <th scope="col">Result</th>
-              </tr>
-            </thead>
-            <tbody id="dataset-body">
-              <tr><td colspan="5" class="loading">Loading fake example data...</td></tr>
+        <div class="guided-result-grid">
+          <article class="guided-result-card">
+            <div class="guided-result-card-heading"><span>Frozen V8</span><a href="/v8_results.html">Full V8 result</a></div>
+            <h3>More total predictions right</h3>
+            <dl>
+              <div><dt>Accuracy</dt><dd>89.5%</dd></div>
+              <div><dt>Balanced accuracy</dt><dd>87.12%</dd></div>
+              <div><dt>False negatives</dt><dd>31</dd></div>
+              <div><dt>False positives</dt><dd>74</dd></div>
+            </dl>
+            <p>V8 is the strongest frozen retrospective-looking result by raw accuracy.</p>
+          </article>
+          <article class="guided-result-card guided-result-card-accent">
+            <div class="guided-result-card-heading"><span>Internal V9.1</span><a href="/v9_results.html">Full V9.1 result</a></div>
+            <h3>Fewer missed pathogenic-direction cases</h3>
+            <dl>
+              <div><dt>Accuracy</dt><dd>87.5%</dd></div>
+              <div><dt>Balanced accuracy</dt><dd>88.38%</dd></div>
+              <div><dt>Pathogenic recall</dt><dd>89.78%</dd></div>
+              <div><dt>False negatives</dt><dd>19</dd></div>
+            </dl>
+            <p>V9.1 is the strongest internal-development candidate, not a final model.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="guided-section" id="tradeoff" aria-labelledby="tradeoff-title">
+        <div class="guided-section-heading">
+          <p>03. V8 vs V9.1</p>
+          <h2 id="tradeoff-title">What V9.1 improved, and what got worse</h2>
+        </div>
+        <div class="guided-tradeoff-callout">
+          <strong>V9.1 traded more false positives for fewer false negatives.</strong>
+          <p>
+            In plain English, it became more willing to flag pathogenic-direction
+            movement. That helped it miss fewer of those cases, but it was wrong more
+            often when a record later moved in the benign direction.
+          </p>
+        </div>
+        <div class="guided-table-wrap">
+          <table class="guided-table">
+            <thead><tr><th>Metric</th><th>V8</th><th>V9.1</th><th>What it means</th></tr></thead>
+            <tbody>
+              <tr><td>Accuracy</td><td>89.5%</td><td>87.5%</td><td>V8 got more total predictions right.</td></tr>
+              <tr><td>Balanced accuracy</td><td>87.12%</td><td>88.38%</td><td>V9.1 was slightly more balanced across the two directions.</td></tr>
+              <tr><td>Pathogenic recall</td><td>83.33%</td><td>89.78%</td><td>V9.1 caught more pathogenic-direction cases.</td></tr>
+              <tr><td>Benign recall</td><td>90.91%</td><td>86.98%</td><td>V8 caught more benign-direction cases.</td></tr>
+              <tr><td>False negatives</td><td>31</td><td>19</td><td>V9.1 missed 12 fewer pathogenic-direction cases.</td></tr>
+              <tr><td>False positives</td><td>74</td><td>106</td><td>V9.1 created 32 more false alarms.</td></tr>
+              <tr><td>Macro F1</td><td>84.04%</td><td>82.33%</td><td>V8 was stronger by this balanced overall measure.</td></tr>
             </tbody>
           </table>
         </div>
+        <div class="guided-conclusion">
+          <strong>V9.1 is interesting, but not a clear overall winner.</strong>
+          <p>
+            The paired interval against V8 is [-0.0123, 0.0378], which crosses zero.
+            The honest answer is that the two are not clearly separated yet.
+          </p>
+          <a href="/v9_tradeoff.html">Open the detailed V8 vs V9.1 comparison</a>
+        </div>
       </section>
 
-      <section class="panel folders-panel" aria-labelledby="folders-title">
-        <div class="section-heading">
+      <section class="guided-section" id="validation" aria-labelledby="validation-title">
+        <div class="guided-section-heading">
+          <p>04. Why not final yet?</p>
+          <h2 id="validation-title">Practice is useful. It is not the final exam.</h2>
+        </div>
+        <div class="guided-validation-grid">
           <div>
-            <p class="section-number">03</p>
-            <h2 id="folders-title">What Each Folder Does</h2>
+            <p class="guided-lead">
+              The same 1,000 labels were already opened during V8, original V9, and
+              V9.1 analysis. Nested validation is useful, but it cannot magically turn
+              already-opened labels into a truly independent final test.
+            </p>
+            <p>
+              The model has been practicing with a worksheet whose answers the project
+              has already seen. That does not make the practice useless, but it does
+              mean it is not the final exam.
+            </p>
           </div>
-          <p>A map of the repository so it is easier to know where to look.</p>
+          <aside class="guided-warning-card">
+            <span>Required boundary</span>
+            <strong>Do not call V9.1 final validation.</strong>
+            <p>It is an internal-development estimate on labels that were already opened.</p>
+          </aside>
         </div>
-        <div id="folder-grid" class="folder-grid" aria-live="polite">
-          <p class="loading">Loading folder guide...</p>
+        <div class="guided-definition-grid">
+          <article><h3>Development estimate</h3><p>A result used to compare, choose, and understand models.</p></article>
+          <article><h3>Final validation</h3><p>A one-time evaluation on data that remained genuinely unopened.</p></article>
+          <article><h3>Opened labels</h3><p>Answers that have already influenced analysis, choices, or interpretation.</p></article>
+          <article><h3>Leakage</h3><p>Information that sneaks across a time or test boundary and makes a result look better than it should.</p></article>
         </div>
+        <p class="guided-boundary">
+          January 2022, January 2024, July 2026, and the opened 1,000-record cohort
+          cannot be reused as independent final validation. The earliest acceptable
+          future answers are from a genuinely unopened official ClinVar snapshot dated
+          January 2027 or later.
+        </p>
       </section>
 
-      <section class="panel next-panel" aria-labelledby="next-title">
-        <div class="section-heading">
-          <div>
-            <p class="section-number">04</p>
-              <h2 id="next-title">January 2027 Future Validation Checklist</h2>
-          </div>
-          <p>Small steps that move the scientific milestone forward.</p>
+      <section class="guided-section guided-lock-section" id="future-lock" aria-labelledby="lock-title">
+        <div class="guided-section-heading">
+          <p>05. Future Validation Lock</p>
+          <h2 id="lock-title">A timestamped promise before the answers exist</h2>
         </div>
-        <ol id="next-tasks" class="next-tasks">
-          <li class="loading">Loading next tasks...</li>
-        </ol>
-      </section>
-
-      <div class="two-column-grid">
-        <section class="panel status-panel" aria-labelledby="status-title">
-          <div class="section-heading compact">
-            <div>
-              <p class="section-number">05</p>
-              <h2 id="status-title">Computer Status</h2>
-            </div>
-          </div>
-          <dl id="system-status" class="status-list" aria-live="polite">
-            <div><dt>Status</dt><dd class="loading">Loading...</dd></div>
+        <p class="guided-lead">
+          The lock is basically a timestamped promise: this is the model, these are the
+          rules, and the future labels have not been opened yet.
+        </p>
+        <p class="guided-process-note">
+          The point is not to ask people to trust a confident score. The artifact, rules,
+          hashes, and timing can be checked later, including if the future result is worse.
+        </p>
+        <div class="guided-lock-grid">
+          <dl>
+            <div><dt>Lock commit</dt><dd><a href="https://github.com/Atticus-glitch/variant-time-machine/commit/00f65baffbb3a64f44112aafa79396cca31ed614">00f65baffbb3a64f44112aafa79396cca31ed614</a></dd></div>
+            <div><dt>V9.1 artifact SHA-256</dt><dd><code>0d7a19a6289041daf79e56e7e407aa735d691742f01537ef64efbcb937533c13</code></dd></div>
+            <div><dt>Lock SHA-256</dt><dd><code>2ee5159a0813d9888e513e691fde7d91b24987ce4eab40386891358e977b2a2f</code></dd></div>
           </dl>
-        </section>
-
-        <section class="panel notes-panel" aria-labelledby="notes-title">
-          <div class="section-heading compact">
-            <div>
-              <p class="section-number">06</p>
-              <h2 id="notes-title">Latest Research Note</h2>
-            </div>
-          </div>
-          <article>
-            <h3 id="notes-entry-title">Loading latest entry...</h3>
-            <pre id="notes-entry-content" class="notes-content"></pre>
-          </article>
-        </section>
-      </div>
+          <ol class="guided-checklist">
+            <li>Wait for an official January 2027-or-later snapshot.</li>
+            <li>Confirm that exact snapshot is unopened.</li>
+            <li>Build the older-only feature table without outcome labels.</li>
+            <li>Run frozen V9.1 and save predictions.</li>
+            <li>Hash and commit the predictions.</li>
+            <li>Bind the hash to an external GitHub timestamp.</li>
+            <li>Only then open future labels, evaluate once, and report honestly.</li>
+          </ol>
         </div>
-      </details>
+        <p class="guided-boundary" id="future-validation-message">
+          {{ future_validation_message }}
+        </p>
+        <p class="guided-lock-warning" id="future-validation-warning">{{ future_validation_warning }}</p>
+        <p><a href="/application_packet/future_validation_summary.md">Read the plain-English future validation summary</a></p>
+      </section>
+
+      <section class="guided-section" id="learn" aria-labelledby="learn-title">
+        <div class="guided-section-heading">
+          <p>06. Learn the terms</p>
+          <h2 id="learn-title">Words that make the rest of the project easier to read</h2>
+        </div>
+        <div class="guided-glossary-grid">
+          <article><h3>Biology</h3><dl><div><dt>ClinVar</dt><dd>A public archive of variant interpretations.</dd></div><div><dt>Variant</dt><dd>A difference in genetic sequence recorded in a database.</dd></div><div><dt>VUS</dt><dd>A variant of uncertain significance.</dd></div><div><dt>Reclassification</dt><dd>When a later aggregate label changes direction as evidence changes.</dd></div></dl></article>
+          <article><h3>Machine learning</h3><dl><div><dt>Feature</dt><dd>An older-snapshot clue given to the model.</dd></div><div><dt>Label</dt><dd>The later classification direction used as the answer.</dd></div><div><dt>Validation</dt><dd>Checking a model without quietly changing it after seeing the answers.</dd></div><div><dt>Leakage</dt><dd>Future or related information slipping into the prediction process.</dd></div></dl></article>
+          <article><h3>Metrics</h3><dl><div><dt>Balanced accuracy</dt><dd>The average recall across benign and pathogenic directions.</dd></div><div><dt>False negative</dt><dd>A missed pathogenic-direction case. V9.1 had 19; V8 had 31.</dd></div><div><dt>False positive</dt><dd>A false pathogenic-direction alarm. V9.1 had 106; V8 had 74.</dd></div><div><dt>Macro F1</dt><dd>A score that balances precision and recall for both directions.</dd></div></dl></article>
+          <article><h3>This project</h3><dl><div><dt>V8</dt><dd>The strongest frozen retrospective-looking result by raw accuracy.</dd></div><div><dt>Original V9</dt><dd>A frozen lower-scoring result that remains reported, not hidden.</dd></div><div><dt>V9.1</dt><dd>The frozen strongest internal-development candidate.</dd></div><div><dt>Sealed final test</dt><dd>The future unopened evaluation that has not happened yet.</dd></div></dl></article>
+        </div>
+        <p><a href="/overview.html#model-terms">Open the longer existing term guide</a></p>
+      </section>
+
+      <section class="guided-section" id="details" aria-labelledby="details-title">
+        <div class="guided-section-heading">
+          <p>07. Explore the data and technical details</p>
+          <h2 id="details-title">The original dashboard is still here, just not in the way first</h2>
+        </div>
+        <p class="guided-lead">
+          These pages preserve the deeper registry, figures, audits, case explorers,
+          and review tools. They are for readers who want to inspect the evidence after
+          they understand the main story.
+        </p>
+        <details class="guided-details" open>
+          <summary>Results and evidence</summary>
+          <div class="guided-link-grid">
+            <a href="/v8_results.html"><strong>V8 result</strong><span>Exact V8 metrics, caveats, case studies, and downloads.</span></a>
+            <a href="/v9_results.html"><strong>V9.1 development result</strong><span>Nested internal estimate, figures, and status boundary.</span></a>
+            <a href="/v9_tradeoff.html"><strong>V8 vs V9.1 comparison</strong><span>Same-record tradeoff and paired interval.</span></a>
+            <a href="/v9_training.html"><strong>V9.1 technical details</strong><span>Feature ablation, candidate diagnostics, and manifests.</span></a>
+            <a href="/model_versions.html"><strong>Model registry</strong><span>Frozen V1 through V8 records and evaluation limits.</span></a>
+            <a href="/v9_explorer.html"><strong>V9.1 case explorer</strong><span>Filtered internal-development cases.</span></a>
+          </div>
+        </details>
+        <details class="guided-details">
+          <summary>Records, review, and methods</summary>
+          <div class="guided-link-grid">
+            <a href="/historical_variants.html"><strong>Historical variants</strong><span>Search the local two-snapshot index.</span></a>
+            <a href="/prediction_explorer.html"><strong>Error review</strong><span>Inspect V4 through V8 predictions.</span></a>
+            <a href="/v8_review.html"><strong>Manual review queue</strong><span>Structured V8 case review.</span></a>
+            <a href="/version_history.html"><strong>Version history</strong><span>Bounded official VCV history workflow.</span></a>
+            <a href="/pilot_results.html"><strong>Pilot results</strong><span>Small official-record collection and comparison pilot.</span></a>
+            <a href="/research_timeline.html"><strong>Research timeline</strong><span>Project and planning history.</span></a>
+            <a href="/historical_dataset.html"><strong>Data setup</strong><span>Archive sources and transfer safeguards.</span></a>
+          </div>
+        </details>
+        <details class="guided-details">
+          <summary>Files and checks</summary>
+          <div class="guided-link-grid">
+            <a href="/api/v9-1/download/same_record_comparisons.csv"><strong>Same-record comparisons</strong><span>CSV behind the V8 and V9.1 table.</span></a>
+            <a href="/api/v9-1/download/bootstrap_intervals.json"><strong>Bootstrap intervals</strong><span>Recorded uncertainty intervals.</span></a>
+            <a href="/api/v9-1/download/feature_ablation.csv"><strong>Feature ablation</strong><span>How feature groups changed internal development results.</span></a>
+            <a href="/api/v9-1/download/feature_audit.json"><strong>Feature audit</strong><span>Allowed older-only features and forbidden fields.</span></a>
+            <a href="/api/v9-1/download/run_manifest.json"><strong>V9.1 run manifest</strong><span>Authenticated internal-development record.</span></a>
+            <a href="/api/v8/download/v8_protocol_audit.json"><strong>V8 protocol audit</strong><span>Recorded V8 evaluation checks.</span></a>
+          </div>
+        </details>
+      </section>
+
+      <section class="guided-section" id="packet" aria-labelledby="packet-title">
+        <div class="guided-section-heading">
+          <p>08. Application packet</p>
+          <h2 id="packet-title">Documents for teachers, mentors, judges, and applications</h2>
+        </div>
+        <p class="guided-lead">These documents explain the project at different lengths without turning it into a medical or final-validation claim.</p>
+        <div class="guided-resource-grid">
+          <a href="/application_packet/one_page_abstract.md">One-page abstract</a>
+          <a href="/application_packet/mentor_summary.md">Mentor summary</a>
+          <a href="/application_packet/thirty_second_explanation.md">30-second explanation</a>
+          <a href="/application_packet/three_minute_explanation.md">3-minute explanation</a>
+          <a href="/application_packet/ten_minute_judge_explanation.md">10-minute judge explanation</a>
+          <a href="/application_packet/judge_q_and_a.md">Judge Q&amp;A</a>
+          <a href="/application_packet/limitations_and_no_medical_advice.md">Limitations and no medical advice</a>
+          <a href="/application_packet/v8_vs_v9_1_tradeoff.md">V8 vs V9.1 tradeoff</a>
+          <a href="/application_packet/future_validation_summary.md">Future validation summary</a>
+          <a href="/application_packet/project_timeline.md">Project timeline</a>
+          <a href="/application_packet/what_i_need_feedback_on.md">What I need feedback on</a>
+        </div>
+      </section>
+
+      <section class="guided-section guided-links-section" id="links" aria-labelledby="links-title">
+        <div class="guided-section-heading">
+          <p>09. About and links</p>
+          <h2 id="links-title">Project record and current boundary</h2>
+        </div>
+        <div class="guided-about-grid">
+          <div><h3>GitHub</h3><p><a href="https://github.com/Atticus-glitch/variant-time-machine">Variant Time Machine repository</a></p><p><a href="https://github.com/Atticus-glitch/variant-time-machine/commit/00f65baffbb3a64f44112aafa79396cca31ed614">Future Validation Lock commit</a></p></div>
+          <div><h3>Current status</h3><p>V8, original V9, and V9.1 are frozen. Final validation is pending future unopened data.</p></div>
+          <div><h3>Safety boundary</h3><p>Dashboard guide: August 2026. Not medical advice, a diagnostic tool, or for clinical decisions or patient interpretation.</p></div>
+        </div>
+      </section>
     </main>
 
-    <footer>
-      <p>Local development dashboard. Not a medical device or diagnostic tool.</p>
-      <p id="dashboard-health">Connecting to local API...</p>
+    <footer class="guided-footer">
+      <div class="guided-shell">
+        <p>Variant Time Machine is a student historical research project using public ClinVar data.</p>
+        <p>Frozen science. Final validation pending. Not medical advice.</p>
+      </div>
     </footer>
   </body>
 </html>

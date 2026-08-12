@@ -3561,9 +3561,7 @@ app = create_app()
 def run_dashboard(*, open_browser: bool = True) -> None:
     """Run the dashboard locally without Flask debug mode."""
     if open_browser:
-        threading.Timer(
-            0.8, lambda: webbrowser.open("http://127.0.0.1:5000/overview.html")
-        ).start()
+        threading.Timer(0.8, lambda: webbrowser.open("http://127.0.0.1:5000/")).start()
     app.run(host="127.0.0.1", port=5000, debug=False)
 
 
