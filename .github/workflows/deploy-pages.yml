@@ -23,6 +23,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
+        with:
+          enablement: true
       - name: Build static public site
         run: python scripts/build_public_site.py --output site
       - uses: actions/upload-pages-artifact@v3
