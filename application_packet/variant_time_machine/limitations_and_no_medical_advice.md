@@ -12,8 +12,6 @@ Uncertain does not mean equally uncertain. Some VUS lean benign, some are more t
 
 Variant Time Machine is a historical validation project. It tests whether public historical ClinVar data contains signals that predict later VUS reclassification direction. This may overlap with VUS subclassing, but it does not replace expert variant interpretation.
 
-**Source note:** After outside expert feedback, I added a clearer limitation: VUS is not one uniform category. Some labs use submitter-specific lower, middle, and higher-suspicion subclasses, not universal official guideline tiers. Variant Time Machine should be understood as a historical validation study of public ClinVar reclassification signals, not as a replacement for expert variant interpretation. The feedback was about this limitation and does not imply review or endorsement of the full project.
-
 ## Not medical advice
 
 This work must not be used to classify a patient's variant or to make decisions about testing, diagnosis, treatment, screening, pregnancy, or family members. A prediction of pathogenic direction is not a diagnosis. A prediction of benign direction is not reassurance about a person's health.

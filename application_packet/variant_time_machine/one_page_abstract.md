@@ -17,5 +17,3 @@ The January 2022, January 2024, and July 2026 snapshots and the 1,000-row cohort
 Before those future labels are opened, the complete prediction file must be saved, hashed, committed, and externally timestamped on GitHub. Only then can the labels be compared with the locked predictions. This provides evidence that the predictions existed before the answers were visible.
 
 The future result may be weaker or may fail to support the internal signal. Until that test happens, V9.1 remains an internal candidate with a visible error tradeoff, not a validated clinical tool. Predicting ClinVar aggregate label direction is not the same as predicting disease or deciding patient care.
-
-**Source note:** After outside expert feedback, I clarified that VUS is not one uniform category and that some labs use submitter-specific suspicion levels. Variant Time Machine is a historical validation study of public ClinVar reclassification signals, not a replacement for expert interpretation. This note reports feedback on the framing, not a review or endorsement of the full project.

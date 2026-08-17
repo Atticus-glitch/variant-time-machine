@@ -97,7 +97,6 @@ def test_packet_adds_vus_subclassing_context_without_attribution_overreach() -> 
         "vus-mid",
         "vus-high",
         "historical validation project",
-        "outside expert feedback",
         "not universal official guideline tiers",
     ):
         assert phrase in folded
@@ -106,6 +105,8 @@ def test_packet_adds_vus_subclassing_context_without_attribution_overreach() -> 
     assert "my mentor" not in folded
     assert "official mentor" not in folded
     assert "endorsed the project" not in folded
+    assert "outside expert" not in folded
+    assert "source note" not in folded
     assert "variant time machine invented vus subclassing" not in folded
     assert "replaces expert variant interpretation" not in folded
 
