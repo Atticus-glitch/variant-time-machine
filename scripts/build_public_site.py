@@ -4,9 +4,15 @@
 import argparse
 import json
 import shutil
+import sys
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+from website.dashboard.packet_pages import render_packet_page  # noqa: E402
+
 TEMPLATE_PATH = PROJECT_ROOT / "website" / "dashboard" / "templates" / "index.html"
 STATIC_SOURCE = PROJECT_ROOT / "website" / "dashboard" / "static"
 PACKET_SOURCE = PROJECT_ROOT / "application_packet" / "variant_time_machine"
@@ -20,7 +26,7 @@ PUBLIC_DETAIL_LINKS = {
         f"{REPOSITORY_URL}/blob/main/research/ai-temporal-v8-results.md"
     ),
     "/v9_results.html": f"{REPOSITORY_URL}/blob/main/research/v9_1-results.md",
-    "/v9_tradeoff.html": "application_packet/v8_vs_v9_1_tradeoff.md",
+    "/v9_tradeoff.html": "application_packet/v8_vs_v9_1_tradeoff.html",
     "/v9_training.html": f"{REPOSITORY_URL}/blob/main/research/v9_1-results.md",
     "/model_versions.html": f"{REPOSITORY_URL}/tree/main/outputs/model_registry",
     "/v9_explorer.html": f"{REPOSITORY_URL}/tree/main/outputs/v9_1_development",
@@ -31,7 +37,7 @@ PUBLIC_DETAIL_LINKS = {
     "/v8_review.html": f"{REPOSITORY_URL}/blob/main/research/v8-ai-assisted-review.md",
     "/version_history.html": f"{REPOSITORY_URL}/blob/main/docs/clinvar-api.md",
     "/pilot_results.html": f"{REPOSITORY_URL}/blob/main/research/pilot-results.md",
-    "/research_timeline.html": "application_packet/project_timeline.md",
+    "/research_timeline.html": "application_packet/project_timeline.html",
     "/historical_dataset.html": (
         f"{REPOSITORY_URL}/blob/main/research/clinvar-data-plan.md"
     ),
@@ -99,10 +105,19 @@ def build_public_site(output_dir: Path) -> None:
     (output_dir / "static").mkdir(parents=True)
     (output_dir / "application_packet").mkdir()
     (output_dir / "index.html").write_text(_render_public_home(), encoding="utf-8")
-    for filename in ("styles.css", "guided.css"):
+    for filename in ("styles.css", "guided.css", "packet.css"):
         shutil.copy2(STATIC_SOURCE / filename, output_dir / "static" / filename)
     for document in PACKET_SOURCE.glob("*.md"):
         shutil.copy2(document, output_dir / "application_packet" / document.name)
+        page = render_packet_page(
+            document,
+            stylesheet_href="../static/packet.css",
+            home_href="../#packet",
+            raw_href=document.name,
+        )
+        (output_dir / "application_packet" / f"{document.stem}.html").write_text(
+            page, encoding="utf-8"
+        )
     (output_dir / ".nojekyll").touch()
 
 

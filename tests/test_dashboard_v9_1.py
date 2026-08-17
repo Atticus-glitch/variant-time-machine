@@ -86,10 +86,8 @@ def test_final_validation_is_pending_and_homepage_is_honest(
     )
 
     homepage = client.get("/").get_data(as_text=True)
-    assert (
-        "Best frozen retrospective-looking result" in homepage and "89.5%" in homepage
-    )
-    assert "Best internal-development candidate" in homepage and "87.5%" in homepage
+    assert "Frozen retrospective result" in homepage and "89.5%" in homepage
+    assert "Internal-development candidate" in homepage and "87.5%" in homepage
     assert "False negatives" in homepage and ">31<" in homepage
     assert "False negatives" in homepage and ">19<" in homepage
     assert "Final validation" in homepage
@@ -130,13 +128,17 @@ def test_dashboard_copy_has_no_rendering_placeholders_or_false_claims(
 
 def test_explanation_packet_links_and_documents_load(client: FlaskClient) -> None:
     documents = {
-        "thirty_second_explanation.md": "Thirty-Second Explanation",
-        "three_minute_explanation.md": "Three-Minute Explanation",
-        "judge_q_and_a.md": "Judge Questions and Answers",
-        "v8_vs_v9_1_tradeoff.md": "V8 vs. V9.1: The Tradeoff",
-        "future_validation_summary.md": "Future Validation Summary",
-        "limitations_and_no_medical_advice.md": "Limitations and No Medical Advice",
-        "mentor_summary.md": (
+        "one_page_abstract.html": "Variant Time Machine: One-Page Abstract",
+        "thirty_second_explanation.html": "Thirty-Second Explanation",
+        "three_minute_explanation.html": "Three-Minute Explanation",
+        "ten_minute_judge_explanation.html": "Ten-Minute Judge Explanation",
+        "judge_q_and_a.html": "Judge Questions and Answers",
+        "v8_vs_v9_1_tradeoff.html": "V8 vs. V9.1: The Tradeoff",
+        "future_validation_summary.html": "Future Validation Summary",
+        "project_timeline.html": "Project Timeline",
+        "limitations_and_no_medical_advice.html": "Limitations and No Medical Advice",
+        "what_i_need_feedback_on.html": "What I Need Feedback On",
+        "mentor_summary.html": (
             "Variant Time Machine: Feedback Summary for Potential Reviewers"
         ),
     }
@@ -147,7 +149,19 @@ def test_explanation_packet_links_and_documents_load(client: FlaskClient) -> Non
         assert f'href="{route}"' in homepage
         response = client.get(route)
         assert response.status_code == 200
-        assert title in response.get_data(as_text=True)
+        page = response.get_data(as_text=True)
+        assert title in page
+        assert 'class="packet-document"' in page
+        assert 'href="/static/packet.css"' in page
+        assert "Back to packet" in page
+    raw = client.get("/application_packet/one_page_abstract.md")
+    assert raw.status_code == 200
+    assert raw.mimetype == "text/markdown"
+    for filename in ("github_and_dashboard_links.html", "voice_check.html"):
+        response = client.get(f"/application_packet/{filename}")
+        assert response.status_code == 200
+        assert 'class="packet-document"' in response.get_data(as_text=True)
+    assert client.get("/application_packet/not_in_packet.html").status_code == 404
     assert client.get("/application_packet/not_in_packet.md").status_code == 404
 
 

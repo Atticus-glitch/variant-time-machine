@@ -19,7 +19,7 @@
           <a class="guided-wordmark" href="#home">Variant Time Machine</a>
           <div class="guided-nav-links">
             <a href="#home">Home</a>
-            <a href="#story">Story</a>
+            <a href="#story">Study</a>
             <a href="#results">Results</a>
             <a href="#tradeoff">Tradeoff</a>
             <a href="#validation">Validation</a>
@@ -34,8 +34,8 @@
             <p class="guided-kicker">Historical ClinVar research</p>
             <h1>Variant Time Machine</h1>
             <p class="guided-subtitle">
-              A historical ClinVar project asking whether old uncertainty can predict
-              later reclassification direction.
+              A historical ClinVar study of whether older records can predict later
+              reclassification direction.
             </p>
             <p class="guided-intro">
               Some genetic variants in ClinVar are labeled VUS, meaning their
@@ -44,14 +44,14 @@
               or pathogenic-direction.
             </p>
             <div class="guided-actions">
-              <a class="guided-button" href="#story">Start the story</a>
+              <a class="guided-button" href="#story">Read the study</a>
               <a class="guided-text-button" href="#details">See technical details</a>
             </div>
           </div>
           <aside class="guided-status-card" aria-label="Current project status">
             <span>Status</span>
             <strong>Frozen internal-development candidate</strong>
-            <p>Waiting for future sealed validation.</p>
+            <p>Future sealed validation is pending.</p>
             <small id="future-validation-lock-status">{{ future_validation_status }}</small>
           </aside>
         </div>
@@ -61,13 +61,13 @@
     <main id="main-content" class="guided-shell guided-main">
       <section class="guided-summary-grid" aria-label="Project summary">
         <article>
-          <p>Best frozen retrospective-looking result</p>
+          <p>Frozen retrospective result</p>
           <h2>V8</h2>
           <strong>89.5% accuracy</strong>
           <span>87.12% balanced accuracy</span>
         </article>
         <article>
-          <p>Best internal-development candidate</p>
+          <p>Internal-development candidate</p>
           <h2>V9.1</h2>
           <strong>89.78% pathogenic recall</strong>
           <span>19 false negatives</span>
@@ -85,18 +85,10 @@
         label movement, not patient disease risk, diagnosis, or treatment.
       </aside>
 
-      <aside class="guided-feedback-note">
-        <strong>Framing updated after outside expert feedback.</strong> VUS is not one
-        uniform category. Some labs use submitter-specific lower, middle, and
-        higher-suspicion subclasses, not universal official guideline tiers. This
-        feedback improved one limitation in the presentation; it is not an endorsement
-        or a review of the whole project.
-      </aside>
-
       <section class="guided-section" id="story" aria-labelledby="story-title">
         <div class="guided-section-heading">
-          <p>01. Project story</p>
-          <h2 id="story-title">What the project is actually trying to do</h2>
+          <p>01. Study overview</p>
+          <h2 id="story-title">Research question and method</h2>
         </div>
         <div class="guided-story-grid">
           <div>
@@ -108,49 +100,20 @@
             </p>
           </div>
           <div>
-            <h3>The idea</h3>
+            <h3>The method</h3>
             <p>
-              I use an older ClinVar snapshot like a question sheet and a later
-              snapshot like an answer key. The model only sees what was available
-              earlier, then predicts which direction the later aggregate label moved.
+              The model uses information available in an older ClinVar snapshot to
+              predict whether the later aggregate label moved in a benign or
+              pathogenic direction.
             </p>
           </div>
           <div>
-            <h3>The catch</h3>
+            <h3>The main limitation</h3>
             <p>
-              The database is not a clean textbook answer key. Labels change,
-              records can be messy, and a model can look impressive if it sees future
-              information or if the test answers were already opened.
+              ClinVar labels and records change over time. Future information and
+              previously opened labels must be excluded from independent validation.
             </p>
           </div>
-        </div>
-        <div class="guided-vus-context" aria-labelledby="vus-bucket-title">
-          <div>
-            <p class="guided-kicker">Important context</p>
-            <h3 id="vus-bucket-title">VUS Is Not One Bucket</h3>
-            <p>
-              VUS means variant of uncertain significance, but uncertain does not mean
-              equally uncertain. All three variants may be labeled uncertain, but one
-              may look mostly harmless, one may be truly unclear, and one may look
-              suspicious but not proven yet.
-            </p>
-            <p>
-              VUS subclassing is already an idea in genetics. Variant Time Machine does
-              not claim to invent it or replace expert variant interpretation.
-              Labels such as VUS-low, VUS-mid, and VUS-high are used by some
-              laboratories; they are not universal official guideline tiers.
-            </p>
-          </div>
-          <div class="guided-vus-grid">
-            <article><span>VUS-low</span><strong>Leaning benign</strong><p>An example of a submitter-specific lower-suspicion description.</p></article>
-            <article><span>VUS-mid</span><strong>More truly unclear</strong><p>An example of a submitter-specific middle-suspicion description.</p></article>
-            <article><span>VUS-high</span><strong>Leaning pathogenic</strong><p>An example of a submitter-specific higher-suspicion description.</p></article>
-          </div>
-          <p class="guided-boundary">
-            The better framing is historical validation: do older public ClinVar
-            records contain signals that predict later VUS reclassification direction?
-            That may overlap with VUS subclassing, but it does not replace it.
-          </p>
         </div>
         <div class="guided-flow" aria-label="Historical prediction flow">
           <div><span>1</span><strong>Old ClinVar snapshot</strong><p>Start with an uncertain record and older-only information.</p></div>
@@ -169,7 +132,7 @@
       <section class="guided-section" id="results" aria-labelledby="results-title">
         <div class="guided-section-heading">
           <p>02. Results</p>
-          <h2 id="results-title">The main result, without hiding the tradeoff</h2>
+          <h2 id="results-title">Main results</h2>
         </div>
         <p class="guided-lead">
           V8 had the best raw accuracy on the opened retrospective cohort. V9.1
@@ -179,50 +142,39 @@
         <div class="guided-result-grid">
           <article class="guided-result-card">
             <div class="guided-result-card-heading"><span>Frozen V8</span><a href="/v8_results.html">Full V8 result</a></div>
-            <h3>More total predictions right</h3>
+            <h3>Higher overall accuracy</h3>
             <dl>
               <div><dt>Accuracy</dt><dd>89.5%</dd></div>
               <div><dt>Balanced accuracy</dt><dd>87.12%</dd></div>
               <div><dt>False negatives</dt><dd>31</dd></div>
               <div><dt>False positives</dt><dd>74</dd></div>
             </dl>
-            <p>V8 is the strongest frozen retrospective-looking result by raw accuracy.</p>
+            <p>V8 had the highest raw accuracy in the frozen retrospective comparison.</p>
           </article>
           <article class="guided-result-card guided-result-card-accent">
             <div class="guided-result-card-heading"><span>Internal V9.1</span><a href="/v9_results.html">Full V9.1 result</a></div>
-            <h3>Fewer missed pathogenic-direction cases</h3>
+            <h3>Higher pathogenic-direction recall</h3>
             <dl>
               <div><dt>Accuracy</dt><dd>87.5%</dd></div>
               <div><dt>Balanced accuracy</dt><dd>88.38%</dd></div>
               <div><dt>Pathogenic recall</dt><dd>89.78%</dd></div>
               <div><dt>False negatives</dt><dd>19</dd></div>
             </dl>
-            <p>V9.1 is the strongest internal-development candidate, not a final model.</p>
+            <p>V9.1 is the selected internal-development candidate, not a final model.</p>
           </article>
-        </div>
-        <div class="guided-interpretation-note">
-          <strong>One possible explanation for the signal</strong>
-          <p>
-            Some VUS may already carry evidence that places them closer to benign or
-            pathogenic before the public aggregate label changes. The model may partly
-            reflect those evidence-strength patterns. This connects the project to
-            existing VUS subclassing; it does not prove new biological causation or
-            replace expert interpretation.
-          </p>
         </div>
       </section>
 
       <section class="guided-section" id="tradeoff" aria-labelledby="tradeoff-title">
         <div class="guided-section-heading">
           <p>03. V8 vs V9.1</p>
-          <h2 id="tradeoff-title">What V9.1 improved, and what got worse</h2>
+          <h2 id="tradeoff-title">V8 and V9.1 performance tradeoff</h2>
         </div>
         <div class="guided-tradeoff-callout">
           <strong>V9.1 traded more false positives for fewer false negatives.</strong>
           <p>
-            In plain English, it became more willing to flag pathogenic-direction
-            movement. That helped it miss fewer of those cases, but it was wrong more
-            often when a record later moved in the benign direction.
+            It identified more pathogenic-direction cases, but produced more false
+            alarms when records later moved in the benign direction.
           </p>
         </div>
         <div class="guided-table-wrap">
@@ -240,11 +192,11 @@
           </table>
         </div>
         <div class="guided-conclusion">
-          <strong>V9.1 is interesting, but not a clear overall winner.</strong>
+          <strong>V9.1 is not a clear overall winner.</strong>
           <p>
             The paired component-weighted balanced-accuracy interval against V8 is
-            [-0.0123, 0.0378], which crosses zero. The honest answer is that the two
-            are not clearly separated yet.
+            [-0.0123, 0.0378], which crosses zero. The models are not clearly separated
+            on this metric.
           </p>
           <a href="/v9_tradeoff.html">Open the detailed V8 vs V9.1 comparison</a>
         </div>
@@ -252,25 +204,25 @@
 
       <section class="guided-section" id="validation" aria-labelledby="validation-title">
         <div class="guided-section-heading">
-          <p>04. Why not final yet?</p>
-          <h2 id="validation-title">Practice is useful. It is not the final exam.</h2>
+          <p>04. Validation status</p>
+          <h2 id="validation-title">Why V9.1 is not final validation</h2>
         </div>
         <div class="guided-validation-grid">
           <div>
             <p class="guided-lead">
               The same 1,000 labels were already opened during V8, original V9, and
-              V9.1 analysis. Nested validation is useful, but it cannot magically turn
-              already-opened labels into a truly independent final test.
+              V9.1 analysis. Nested validation estimates internal performance, but it
+              does not make previously opened labels independent.
             </p>
             <p>
-              The model has been practicing with a worksheet whose answers the project
-              has already seen. That does not make the practice useless, but it does
-              mean it is not the final exam.
+              V9.1 therefore remains an internal-development candidate. Final validation
+              requires a future ClinVar snapshot whose labels remain unopened until the
+              predictions are fixed.
             </p>
           </div>
           <aside class="guided-warning-card">
-            <span>Required boundary</span>
-            <strong>Do not call V9.1 final validation.</strong>
+            <span>Current boundary</span>
+            <strong>V9.1 is not final validation.</strong>
             <p>It is an internal-development estimate on labels that were already opened.</p>
           </aside>
         </div>
@@ -278,7 +230,7 @@
           <article><h3>Development estimate</h3><p>A result used to compare, choose, and understand models.</p></article>
           <article><h3>Final validation</h3><p>A one-time evaluation on data that remained genuinely unopened.</p></article>
           <article><h3>Opened labels</h3><p>Answers that have already influenced analysis, choices, or interpretation.</p></article>
-          <article><h3>Leakage</h3><p>Information that sneaks across a time or test boundary and makes a result look better than it should.</p></article>
+          <article><h3>Leakage</h3><p>Information from outside the allowed time or test boundary that can inflate performance.</p></article>
         </div>
         <p class="guided-boundary">
           January 2022, January 2024, July 2026, and the opened 1,000-record cohort
@@ -291,15 +243,15 @@
       <section class="guided-section guided-lock-section" id="future-lock" aria-labelledby="lock-title">
         <div class="guided-section-heading">
           <p>05. Future Validation Lock</p>
-          <h2 id="lock-title">A timestamped promise before the answers exist</h2>
+          <h2 id="lock-title">How the future test is protected</h2>
         </div>
         <p class="guided-lead">
-          The lock is basically a timestamped promise: this is the model, these are the
-          rules, and the future labels have not been opened yet.
+          The lock records the exact model, rules, and hashes before future labels are
+          available.
         </p>
         <p class="guided-process-note">
-          The point is not to ask people to trust a confident score. The artifact, rules,
-          hashes, and timing can be checked later, including if the future result is worse.
+          The artifact, procedure, hashes, and timing can be checked when the future
+          evaluation is reported, regardless of its result.
         </p>
         <div class="guided-lock-grid">
           <dl>
@@ -321,32 +273,31 @@
           {{ future_validation_message }}
         </p>
         <p class="guided-lock-warning" id="future-validation-warning">{{ future_validation_warning }}</p>
-        <p><a href="/application_packet/future_validation_summary.md">Read the plain-English future validation summary</a></p>
+        <p><a href="/application_packet/future_validation_summary.html">Read the future validation summary</a></p>
       </section>
 
       <section class="guided-section" id="learn" aria-labelledby="learn-title">
         <div class="guided-section-heading">
-          <p>06. Learn the terms</p>
-          <h2 id="learn-title">Words that make the rest of the project easier to read</h2>
+          <p>06. Terminology</p>
+          <h2 id="learn-title">Key terms</h2>
         </div>
         <div class="guided-glossary-grid">
-          <article><h3>Biology</h3><dl><div><dt>ClinVar</dt><dd>A public archive of variant interpretations.</dd></div><div><dt>Variant</dt><dd>A difference in genetic sequence recorded in a database.</dd></div><div><dt>VUS</dt><dd>A variant of uncertain significance. VUS records can still carry different levels of suspicion.</dd></div><div><dt>VUS subclassing</dt><dd>Submitter-specific lower, middle, and higher-suspicion groupings used by some laboratories, not universal official guideline tiers.</dd></div><div><dt>Reclassification</dt><dd>When a later aggregate label changes direction as evidence changes.</dd></div></dl></article>
+          <article><h3>Biology</h3><dl><div><dt>ClinVar</dt><dd>A public archive of variant interpretations.</dd></div><div><dt>Variant</dt><dd>A difference in genetic sequence recorded in a database.</dd></div><div><dt>VUS</dt><dd>A variant of uncertain significance.</dd></div><div><dt>Reclassification</dt><dd>When a later aggregate label changes direction as evidence changes.</dd></div></dl></article>
           <article><h3>Machine learning</h3><dl><div><dt>Feature</dt><dd>An older-snapshot clue given to the model.</dd></div><div><dt>Label</dt><dd>The later classification direction used as the answer.</dd></div><div><dt>Validation</dt><dd>Checking a model without quietly changing it after seeing the answers.</dd></div><div><dt>Leakage</dt><dd>Future or related information slipping into the prediction process.</dd></div></dl></article>
           <article><h3>Metrics</h3><dl><div><dt>Balanced accuracy</dt><dd>The average recall across benign and pathogenic directions.</dd></div><div><dt>False negative</dt><dd>A missed pathogenic-direction case. V9.1 had 19; V8 had 31.</dd></div><div><dt>False positive</dt><dd>A false pathogenic-direction alarm. V9.1 had 106; V8 had 74.</dd></div><div><dt>Macro F1</dt><dd>A score that balances precision and recall for both directions.</dd></div></dl></article>
-          <article><h3>This project</h3><dl><div><dt>V8</dt><dd>The strongest frozen retrospective-looking result by raw accuracy.</dd></div><div><dt>Original V9</dt><dd>A frozen lower-scoring result that remains reported, not hidden.</dd></div><div><dt>V9.1</dt><dd>The frozen strongest internal-development candidate.</dd></div><div><dt>Sealed final test</dt><dd>The future unopened evaluation that has not happened yet.</dd></div></dl></article>
+          <article><h3>This project</h3><dl><div><dt>V8</dt><dd>The frozen retrospective result with the highest raw accuracy.</dd></div><div><dt>Original V9</dt><dd>An earlier frozen model with lower internal performance.</dd></div><div><dt>V9.1</dt><dd>The selected frozen internal-development candidate.</dd></div><div><dt>Sealed final test</dt><dd>The future unopened evaluation that has not yet been run.</dd></div></dl></article>
         </div>
         <p><a href="/overview.html#model-terms">Open the longer existing term guide</a></p>
       </section>
 
       <section class="guided-section" id="details" aria-labelledby="details-title">
         <div class="guided-section-heading">
-          <p>07. Explore the data and technical details</p>
-          <h2 id="details-title">The original dashboard is still here, just not in the way first</h2>
+          <p>07. Technical details</p>
+          <h2 id="details-title">Technical results and project files</h2>
         </div>
         <p class="guided-lead">
-          These pages preserve the deeper registry, figures, audits, case explorers,
-          and review tools. They are for readers who want to inspect the evidence after
-          they understand the main story.
+          Review the model registry, figures, audits, case explorers, and supporting
+          files behind the summary results.
         </p>
         <details class="guided-details" open>
           <summary>Results and evidence</summary>
@@ -389,19 +340,19 @@
           <p>08. Application packet</p>
           <h2 id="packet-title">Documents for teachers, reviewers, judges, and applications</h2>
         </div>
-        <p class="guided-lead">These documents explain the project at different lengths without turning it into a medical or final-validation claim.</p>
+        <p class="guided-lead">Choose a short explanation, detailed presentation, judge Q&amp;A, or validation summary.</p>
         <div class="guided-resource-grid">
-          <a href="/application_packet/one_page_abstract.md">One-page abstract</a>
-          <a href="/application_packet/mentor_summary.md">Feedback summary for reviewers</a>
-          <a href="/application_packet/thirty_second_explanation.md">30-second explanation</a>
-          <a href="/application_packet/three_minute_explanation.md">3-minute explanation</a>
-          <a href="/application_packet/ten_minute_judge_explanation.md">10-minute judge explanation</a>
-          <a href="/application_packet/judge_q_and_a.md">Judge Q&amp;A</a>
-          <a href="/application_packet/limitations_and_no_medical_advice.md">Limitations and no medical advice</a>
-          <a href="/application_packet/v8_vs_v9_1_tradeoff.md">V8 vs V9.1 tradeoff</a>
-          <a href="/application_packet/future_validation_summary.md">Future validation summary</a>
-          <a href="/application_packet/project_timeline.md">Project timeline</a>
-          <a href="/application_packet/what_i_need_feedback_on.md">What I need feedback on</a>
+          <a href="/application_packet/one_page_abstract.html">One-page abstract</a>
+          <a href="/application_packet/mentor_summary.html">Feedback summary for reviewers</a>
+          <a href="/application_packet/thirty_second_explanation.html">30-second explanation</a>
+          <a href="/application_packet/three_minute_explanation.html">3-minute explanation</a>
+          <a href="/application_packet/ten_minute_judge_explanation.html">10-minute judge explanation</a>
+          <a href="/application_packet/judge_q_and_a.html">Judge Q&amp;A</a>
+          <a href="/application_packet/limitations_and_no_medical_advice.html">Limitations and no medical advice</a>
+          <a href="/application_packet/v8_vs_v9_1_tradeoff.html">V8 vs V9.1 tradeoff</a>
+          <a href="/application_packet/future_validation_summary.html">Future validation summary</a>
+          <a href="/application_packet/project_timeline.html">Project timeline</a>
+          <a href="/application_packet/what_i_need_feedback_on.html">What I need feedback on</a>
         </div>
       </section>
 
@@ -421,7 +372,7 @@
     <footer class="guided-footer">
       <div class="guided-shell">
         <p>Variant Time Machine is a student historical research project using public ClinVar data.</p>
-        <p>Frozen science. Final validation pending. Not medical advice.</p>
+        <p>Models frozen. Final validation pending. Not medical advice.</p>
       </div>
     </footer>
   </body>

@@ -49,37 +49,32 @@ def test_dashboard_homepage_and_assets_load(client: FlaskClient) -> None:
     compact_page = " ".join(page.split())
     for heading in (
         "Variant Time Machine",
-        "What the project is actually trying to do",
-        "VUS Is Not One Bucket",
-        "The main result, without hiding the tradeoff",
-        "What V9.1 improved, and what got worse",
-        "Practice is useful. It is not the final exam.",
-        "A timestamped promise before the answers exist",
-        "Words that make the rest of the project easier to read",
-        "The original dashboard is still here, just not in the way first",
+        "Research question and method",
+        "Main results",
+        "V8 and V9.1 performance tradeoff",
+        "Why V9.1 is not final validation",
+        "How the future test is protected",
+        "Key terms",
+        "Technical results and project files",
         "Documents for teachers, reviewers, judges, and applications",
         "Project record and current boundary",
     ):
         assert heading in page
-    assert page.index("What the project is actually trying to do") < page.index(
-        "The main result, without hiding the tradeoff"
-    )
-    assert page.index("The main result, without hiding the tradeoff") < page.index(
-        "Practice is useful. It is not the final exam."
-    )
+    assert page.index("Research question and method") < page.index("Main results")
+    assert page.index("Main results") < page.index("Why V9.1 is not final validation")
     assert "Not medical advice." in page
-    assert "Framing updated after outside expert feedback." in page
-    assert "it is not an endorsement or a review of the whole project" in compact_page
-    for subclass in ("VUS-low", "VUS-mid", "VUS-high"):
-        assert subclass in page
-    assert "not universal official guideline tiers" in compact_page
-    assert "does not claim to invent it" in compact_page
-    assert "replace expert variant interpretation" in compact_page
-    assert "does not prove new biological causation" in page
+    for removed_copy in (
+        "VUS Is Not One Bucket",
+        "without hiding the tradeoff",
+        "Practice is useful. It is not the final exam.",
+        "The original dashboard is still here, just not in the way first",
+    ):
+        assert removed_copy not in compact_page
     assert "/static/guided.css" in page
 
     assert client.get("/static/styles.css").status_code == 200
     assert client.get("/static/guided.css").status_code == 200
+    assert client.get("/static/packet.css").status_code == 200
     assert client.get("/static/app.js").status_code == 200
     assert client.get("/static/lookup.js").status_code == 200
     assert client.get("/static/workspace.js").status_code == 200
@@ -197,7 +192,7 @@ def test_dashboard_pages_share_navigation_and_accessibility(
     assert guided_nav is not None
     for label in (
         "Home",
-        "Story",
+        "Study",
         "Results",
         "Tradeoff",
         "Validation",

@@ -18,6 +18,7 @@ from typing import Any
 
 from flask import (
     Flask,
+    Response,
     jsonify,
     render_template,
     request,
@@ -27,6 +28,8 @@ from flask import (
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 SRC_DIR = PROJECT_ROOT / "src"
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
 if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
 
@@ -180,6 +183,7 @@ from variant_time_machine.vcv_history_store import (  # noqa: E402
     save_history,
     update_review,
 )
+from website.dashboard.packet_pages import render_packet_page  # noqa: E402
 
 SYNTHETIC_NOTICE = "Synthetic example data. Not real scientific results."
 EXAMPLE_DATA_PATH = PROJECT_ROOT / "data" / "example_variants.csv"
@@ -1654,9 +1658,25 @@ def create_app(test_config: dict[str, Any] | None = None) -> Flask:
 
     @app.get("/application_packet/<filename>")
     def application_packet_file(filename: str):
+        if filename.endswith(".html"):
+            source_filename = f"{filename.removesuffix('.html')}.md"
+            if source_filename not in APPLICATION_PACKET_FILES:
+                return jsonify({"error": "Unknown explanation packet document."}), 404
+            source_path = Path(app.config["APPLICATION_PACKET_DIR"]) / source_filename
+            page = render_packet_page(
+                source_path,
+                stylesheet_href="/static/packet.css",
+                home_href="/#packet",
+                raw_href=f"/application_packet/{source_filename}?download=1",
+            )
+            return Response(page, mimetype="text/html")
         if filename not in APPLICATION_PACKET_FILES:
             return jsonify({"error": "Unknown explanation packet document."}), 404
-        return send_from_directory(Path(app.config["APPLICATION_PACKET_DIR"]), filename)
+        return send_from_directory(
+            Path(app.config["APPLICATION_PACKET_DIR"]),
+            filename,
+            as_attachment=request.args.get("download") == "1",
+        )
 
     @app.get("/variant_lookup.html")
     def variant_lookup_page():
