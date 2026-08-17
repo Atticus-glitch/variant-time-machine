@@ -6,7 +6,7 @@
 
 2. **What is a VUS?**
 
-   VUS means "variant of uncertain significance." It is a genetic variant for which the available evidence is not strong enough to call it benign or pathogenic.
+   VUS means "variant of uncertain significance." It is a genetic variant for which the available evidence is not strong enough to call it benign or pathogenic. VUS is not one uniform bucket: some lean benign, some are more truly unclear, and some lean pathogenic.
 
 3. **What exactly does the project predict?**
 
@@ -54,7 +54,7 @@
 
 14. **Which performed better, V8 or V9.1?**
 
-   There is no clean overall winner. V8 had higher accuracy and macro F1 on the 1,000 rows. V9.1 had higher balanced accuracy and pathogenic recall. The comparison is also asymmetric because V8 was evaluated while the rows were sealed, but V9.1 was developed after those labels had been opened.
+   There is no clean overall winner. V8 had 89.5% accuracy, 87.12% balanced accuracy, 83.33% pathogenic recall, 90.91% benign recall, and 84.04% macro F1, with 31 false negatives and 74 false positives. V9.1 had 87.5% accuracy, 88.38% balanced accuracy, 89.78% pathogenic recall, 86.98% benign recall, and 82.33% macro F1, with 19 false negatives and 106 false positives. Its component-weighted balanced accuracy was 89.39% when that weighting was used. The paired, component-weighted balanced-accuracy interval was [-0.0123, 0.0378] and crossed zero. The comparison is also asymmetric because V8 was evaluated while the rows were sealed, but V9.1 was developed after those labels had been opened. V9.1 is internal only, so there is no clear overall winner.
 
 15. **What is the difference between development evidence and final evidence?**
 
@@ -86,7 +86,7 @@
 
 22. **What would count as success?**
 
-   Success first means following the locked process without opening labels early or tuning afterward. Scientifically, it would mean the future results still show useful separation between benign-direction and pathogenic-direction movement, with uncertainty reported honestly.
+   Success first means following the locked process without opening labels early or tuning afterward. Scientifically, it would mean the future results still show useful separation between benign-direction and pathogenic-direction movement, with uncertainty reported clearly.
 
 23. **What would count as failure?**
 
@@ -94,7 +94,7 @@
 
 24. **What if the future score is lower?**
 
-   Report it. A lower score could reveal time drift, hidden overfitting, dataset differences, or ordinary uncertainty. The result could still be useful by showing where internal development evidence did not transfer and by setting a more honest baseline for later work.
+   Report it. A lower score could reveal time drift, hidden overfitting, dataset differences, or ordinary uncertainty. The result could still be useful by showing where internal development evidence did not transfer and by setting a more accurate baseline for later work. Future validation may be weaker or may fail to support the internal signal.
 
 25. **Why not use a bigger neural network?**
 
@@ -151,3 +151,23 @@
 38. **What happens in the official future test?**
 
    The unchanged artifact runs on July 2026 predictor-only candidates and features. Predictions are saved, hashed, committed, and bound to an unedited GitHub commit-comment server timestamp before any future archive labels are acquired or opened. Then the labels are evaluated once, with no post-label tuning.
+
+39. **Don't scientists already know some VUS are more suspicious than others?**
+
+   Yes. Scientists already know VUS is not one uniform category, and uncertain does not mean equally uncertain. Some VUS lean benign, some are more truly unclear, and some lean pathogenic. Some clinical labs use or have used submitter-specific labels such as VUS-low, VUS-mid, and VUS-high; these are not universal official guideline tiers. The project does not claim to invent that. Its value is testing older public ClinVar records against later reclassification direction while separating development from future validation.
+
+40. **How is your project different from VUS subclassing?**
+
+   VUS subclassing describes levels of suspicion within the uncertain category. Variant Time Machine is a historical validation project: it tests whether public historical ClinVar data contains signals that predict later VUS reclassification direction. The ideas may overlap, but the project does not create a clinical subclass system and does not replace expert variant interpretation.
+
+41. **Does this mean your model is just learning existing expert evidence?**
+
+   It may be learning patterns related to evidence strength that were already present in older ClinVar records. That is one possible explanation for the signal, not a proven account of what every feature means. The result does not prove biological causation, does not show that the model reproduces a full expert review, and does not establish that the signal will survive the unopened future test.
+
+42. **Why does the project still matter if VUS-low, VUS-mid, and VUS-high already exist?**
+
+   The contribution is not the idea that uncertainty has levels. The contribution is the time-based public ClinVar validation design: use older public records, predict later reclassification direction, keep development evidence separate, and freeze predictions before opening a January 2027-or-later snapshot. That creates a checkable test of whether the historical signal transfers forward. It may fail or be weaker, which is why the frozen future test matters.
+
+43. **Would your model be useful if professional guidelines add official VUS subclasses?**
+
+   It could still be useful as a research test of whether older public records predict later label direction, but official subclasses would not validate the model or turn it into a clinical tool. The study would need to state how its historical target relates to the new categories, and the unopened future evaluation would still be required. Expert interpretation and professional guidelines would remain the authority for variant classification.

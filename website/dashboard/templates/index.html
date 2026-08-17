@@ -39,9 +39,9 @@
             </p>
             <p class="guided-intro">
               Some genetic variants in ClinVar are labeled VUS, meaning their
-              significance is uncertain. I look at older ClinVar snapshots and ask
-              whether the information available back then could predict whether a
-              variant later moved benign-direction or pathogenic-direction.
+              significance is uncertain. I study whether old public ClinVar records
+              contain signals that predict whether a VUS later moved benign-direction
+              or pathogenic-direction.
             </p>
             <div class="guided-actions">
               <a class="guided-button" href="#story">Start the story</a>
@@ -85,6 +85,14 @@
         label movement, not patient disease risk, diagnosis, or treatment.
       </aside>
 
+      <aside class="guided-feedback-note">
+        <strong>Framing updated after outside expert feedback.</strong> VUS is not one
+        uniform category. Some labs use submitter-specific lower, middle, and
+        higher-suspicion subclasses, not universal official guideline tiers. This
+        feedback improved one limitation in the presentation; it is not an endorsement
+        or a review of the whole project.
+      </aside>
+
       <section class="guided-section" id="story" aria-labelledby="story-title">
         <div class="guided-section-heading">
           <p>01. Project story</p>
@@ -115,6 +123,34 @@
               information or if the test answers were already opened.
             </p>
           </div>
+        </div>
+        <div class="guided-vus-context" aria-labelledby="vus-bucket-title">
+          <div>
+            <p class="guided-kicker">Important context</p>
+            <h3 id="vus-bucket-title">VUS Is Not One Bucket</h3>
+            <p>
+              VUS means variant of uncertain significance, but uncertain does not mean
+              equally uncertain. All three variants may be labeled uncertain, but one
+              may look mostly harmless, one may be truly unclear, and one may look
+              suspicious but not proven yet.
+            </p>
+            <p>
+              VUS subclassing is already an idea in genetics. Variant Time Machine does
+              not claim to invent it or replace expert variant interpretation.
+              Labels such as VUS-low, VUS-mid, and VUS-high are used by some
+              laboratories; they are not universal official guideline tiers.
+            </p>
+          </div>
+          <div class="guided-vus-grid">
+            <article><span>VUS-low</span><strong>Leaning benign</strong><p>An example of a submitter-specific lower-suspicion description.</p></article>
+            <article><span>VUS-mid</span><strong>More truly unclear</strong><p>An example of a submitter-specific middle-suspicion description.</p></article>
+            <article><span>VUS-high</span><strong>Leaning pathogenic</strong><p>An example of a submitter-specific higher-suspicion description.</p></article>
+          </div>
+          <p class="guided-boundary">
+            The better framing is historical validation: do older public ClinVar
+            records contain signals that predict later VUS reclassification direction?
+            That may overlap with VUS subclassing, but it does not replace it.
+          </p>
         </div>
         <div class="guided-flow" aria-label="Historical prediction flow">
           <div><span>1</span><strong>Old ClinVar snapshot</strong><p>Start with an uncertain record and older-only information.</p></div>
@@ -164,6 +200,16 @@
             <p>V9.1 is the strongest internal-development candidate, not a final model.</p>
           </article>
         </div>
+        <div class="guided-interpretation-note">
+          <strong>One possible explanation for the signal</strong>
+          <p>
+            Some VUS may already carry evidence that places them closer to benign or
+            pathogenic before the public aggregate label changes. The model may partly
+            reflect those evidence-strength patterns. This connects the project to
+            existing VUS subclassing; it does not prove new biological causation or
+            replace expert interpretation.
+          </p>
+        </div>
       </section>
 
       <section class="guided-section" id="tradeoff" aria-labelledby="tradeoff-title">
@@ -196,8 +242,9 @@
         <div class="guided-conclusion">
           <strong>V9.1 is interesting, but not a clear overall winner.</strong>
           <p>
-            The paired interval against V8 is [-0.0123, 0.0378], which crosses zero.
-            The honest answer is that the two are not clearly separated yet.
+            The paired component-weighted balanced-accuracy interval against V8 is
+            [-0.0123, 0.0378], which crosses zero. The honest answer is that the two
+            are not clearly separated yet.
           </p>
           <a href="/v9_tradeoff.html">Open the detailed V8 vs V9.1 comparison</a>
         </div>
@@ -267,7 +314,7 @@
             <li>Run frozen V9.1 and save predictions.</li>
             <li>Hash and commit the predictions.</li>
             <li>Bind the hash to an external GitHub timestamp.</li>
-            <li>Only then open future labels, evaluate once, and report honestly.</li>
+            <li>Only then open future labels, evaluate once, and report the result as it is.</li>
           </ol>
         </div>
         <p class="guided-boundary" id="future-validation-message">
@@ -283,7 +330,7 @@
           <h2 id="learn-title">Words that make the rest of the project easier to read</h2>
         </div>
         <div class="guided-glossary-grid">
-          <article><h3>Biology</h3><dl><div><dt>ClinVar</dt><dd>A public archive of variant interpretations.</dd></div><div><dt>Variant</dt><dd>A difference in genetic sequence recorded in a database.</dd></div><div><dt>VUS</dt><dd>A variant of uncertain significance.</dd></div><div><dt>Reclassification</dt><dd>When a later aggregate label changes direction as evidence changes.</dd></div></dl></article>
+          <article><h3>Biology</h3><dl><div><dt>ClinVar</dt><dd>A public archive of variant interpretations.</dd></div><div><dt>Variant</dt><dd>A difference in genetic sequence recorded in a database.</dd></div><div><dt>VUS</dt><dd>A variant of uncertain significance. VUS records can still carry different levels of suspicion.</dd></div><div><dt>VUS subclassing</dt><dd>Submitter-specific lower, middle, and higher-suspicion groupings used by some laboratories, not universal official guideline tiers.</dd></div><div><dt>Reclassification</dt><dd>When a later aggregate label changes direction as evidence changes.</dd></div></dl></article>
           <article><h3>Machine learning</h3><dl><div><dt>Feature</dt><dd>An older-snapshot clue given to the model.</dd></div><div><dt>Label</dt><dd>The later classification direction used as the answer.</dd></div><div><dt>Validation</dt><dd>Checking a model without quietly changing it after seeing the answers.</dd></div><div><dt>Leakage</dt><dd>Future or related information slipping into the prediction process.</dd></div></dl></article>
           <article><h3>Metrics</h3><dl><div><dt>Balanced accuracy</dt><dd>The average recall across benign and pathogenic directions.</dd></div><div><dt>False negative</dt><dd>A missed pathogenic-direction case. V9.1 had 19; V8 had 31.</dd></div><div><dt>False positive</dt><dd>A false pathogenic-direction alarm. V9.1 had 106; V8 had 74.</dd></div><div><dt>Macro F1</dt><dd>A score that balances precision and recall for both directions.</dd></div></dl></article>
           <article><h3>This project</h3><dl><div><dt>V8</dt><dd>The strongest frozen retrospective-looking result by raw accuracy.</dd></div><div><dt>Original V9</dt><dd>A frozen lower-scoring result that remains reported, not hidden.</dd></div><div><dt>V9.1</dt><dd>The frozen strongest internal-development candidate.</dd></div><div><dt>Sealed final test</dt><dd>The future unopened evaluation that has not happened yet.</dd></div></dl></article>
@@ -340,12 +387,12 @@
       <section class="guided-section" id="packet" aria-labelledby="packet-title">
         <div class="guided-section-heading">
           <p>08. Application packet</p>
-          <h2 id="packet-title">Documents for teachers, mentors, judges, and applications</h2>
+          <h2 id="packet-title">Documents for teachers, reviewers, judges, and applications</h2>
         </div>
         <p class="guided-lead">These documents explain the project at different lengths without turning it into a medical or final-validation claim.</p>
         <div class="guided-resource-grid">
           <a href="/application_packet/one_page_abstract.md">One-page abstract</a>
-          <a href="/application_packet/mentor_summary.md">Mentor summary</a>
+          <a href="/application_packet/mentor_summary.md">Feedback summary for reviewers</a>
           <a href="/application_packet/thirty_second_explanation.md">30-second explanation</a>
           <a href="/application_packet/three_minute_explanation.md">3-minute explanation</a>
           <a href="/application_packet/ten_minute_judge_explanation.md">10-minute judge explanation</a>

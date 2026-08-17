@@ -205,6 +205,20 @@
   line-height: 1.5;
 }
 
+.guided-feedback-note {
+  margin: -3.5rem 0 4.5rem;
+  padding: 1rem 1.2rem;
+  color: var(--guide-muted);
+  background: var(--guide-card);
+  border: 1px solid var(--guide-line);
+  border-left: 5px solid var(--guide-teal);
+  line-height: 1.5;
+}
+
+.guided-feedback-note strong {
+  color: var(--guide-navy);
+}
+
 .guided-section {
   margin: 0 0 5rem;
   scroll-margin-top: 1rem;
@@ -219,6 +233,65 @@
 .guided-story-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .guided-story-grid > div { padding: 1.2rem 1.2rem 1rem; background: var(--guide-card); border: 1px solid var(--guide-line); }
 .guided-story-grid p { margin: 0; color: var(--guide-muted); }
+
+.guided-vus-context {
+  margin: 1.25rem 0;
+  padding: 1.5rem;
+  background: var(--guide-card);
+  border: 1px solid var(--guide-line);
+}
+
+.guided-vus-context > div:first-child {
+  max-width: 850px;
+}
+
+.guided-vus-context .guided-kicker {
+  margin-bottom: 0.45rem;
+}
+
+.guided-vus-context h3 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(1.7rem, 3vw, 2.4rem);
+  font-weight: 500;
+}
+
+.guided-vus-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.guided-vus-grid article {
+  padding: 1rem;
+  background: var(--guide-teal-pale);
+  border-top: 4px solid var(--guide-teal);
+}
+
+.guided-vus-grid span,
+.guided-vus-grid strong {
+  display: block;
+  font-family: "Trebuchet MS", Arial, sans-serif;
+}
+
+.guided-vus-grid span {
+  color: var(--guide-teal);
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.guided-vus-grid strong {
+  margin-top: 0.4rem;
+  color: var(--guide-navy);
+}
+
+.guided-vus-grid p {
+  margin: 0.4rem 0 0;
+  color: var(--guide-muted);
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
 
 .guided-flow {
   display: grid;
@@ -251,6 +324,24 @@
 .guided-result-card dt { color: var(--guide-muted); font: 800 0.68rem "Trebuchet MS", Arial, sans-serif; text-transform: uppercase; }
 .guided-result-card dd { margin: 0.3rem 0 0; color: var(--guide-navy); font: 800 1.35rem "Trebuchet MS", Arial, sans-serif; }
 .guided-result-card p { margin-bottom: 0; color: var(--guide-muted); }
+
+.guided-interpretation-note {
+  max-width: 900px;
+  margin-top: 1rem;
+  padding: 1rem 1.2rem;
+  background: var(--guide-teal-pale);
+  border-left: 5px solid var(--guide-teal);
+}
+
+.guided-interpretation-note strong {
+  color: var(--guide-navy);
+  font-family: "Trebuchet MS", Arial, sans-serif;
+}
+
+.guided-interpretation-note p {
+  margin: 0.4rem 0 0;
+  color: var(--guide-muted);
+}
 
 .guided-tradeoff-callout, .guided-conclusion { max-width: 890px; padding: 1.25rem 1.4rem; background: var(--guide-teal-pale); border-left: 5px solid var(--guide-teal); }
 .guided-tradeoff-callout strong, .guided-conclusion strong { color: var(--guide-navy); font: 800 1.15rem "Trebuchet MS", Arial, sans-serif; }
@@ -320,7 +411,7 @@
 
 @media (max-width: 850px) {
   .guided-hero, .guided-validation-grid, .guided-lock-grid { grid-template-columns: 1fr; gap: 2rem; }
-  .guided-story-grid, .guided-definition-grid, .guided-link-grid, .guided-resource-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .guided-story-grid, .guided-definition-grid, .guided-link-grid, .guided-resource-grid, .guided-vus-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .guided-glossary-grid { grid-template-columns: 1fr; }
 }
 
@@ -329,7 +420,7 @@
   .guided-nav { display: block; }
   .guided-nav-links { justify-content: flex-start; margin-top: 1rem; }
   .guided-hero { padding: 3.5rem 0; }
-  .guided-summary-grid, .guided-result-grid, .guided-story-grid, .guided-definition-grid, .guided-link-grid, .guided-resource-grid, .guided-about-grid { grid-template-columns: 1fr; }
+  .guided-summary-grid, .guided-result-grid, .guided-story-grid, .guided-definition-grid, .guided-link-grid, .guided-resource-grid, .guided-about-grid, .guided-vus-grid { grid-template-columns: 1fr; }
   .guided-flow { grid-template-columns: 1fr; }
   .guided-flow-arrow { display: none; }
   .guided-result-card dl { grid-template-columns: 1fr 1fr; }

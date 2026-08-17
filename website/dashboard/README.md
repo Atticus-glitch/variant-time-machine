@@ -48,8 +48,8 @@ The initial latest-version lookup is separate from the maximum 25 historical req
   Home, Story, Results, Tradeoff, Validation, Learn, Details, Packet, and Links.
 - **Details** on the home page preserves links to the existing registry, V8/V9.1 result
   pages, case explorers, review workflows, files, figures, and checks.
-- **Application Packet** on the home page links the student-facing abstract, mentor,
-  judge, timeline, limitation, and future-validation materials.
+- **Application Packet** on the home page links the student-facing abstract, reviewer
+  feedback, judge, timeline, limitation, and future-validation materials.
 
 - **Learn the Dashboard / Overview** is the canonical start. It states the purpose, explains the V8/V9.1 tradeoff and validation terms, and gives the three-step flow: find a variant, inspect evidence, and investigate history.
 - **Variants** searches the full local two-release index in a compact six-column table; complete snapshot fields remain in the selected detail panel.

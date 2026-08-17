@@ -1,12 +1,12 @@
 # What I Need Feedback On
 
-## 1. Is my validation design honest?
+## 1. Is my validation design clear and fair?
 
 Does my wording make it immediately clear that January 2022, January 2024, July 2026, and all 1,000 comparison labels have been opened? I want a reader to understand that V8 is retrospective, V9.1 is internal development, and neither is an independent final validation or sealed final test.
 
 ## 2. Are my claims too strong?
 
-Which sentences in my abstract, mentor summary, or presentation sound stronger than the results support? In particular, is it clear that this work predicts neither resolution, disease, disease risk, nor patient outcomes, and that V9.1 did not establish superiority over V8?
+Which sentences in my abstract, feedback summary, or presentation sound stronger than the results support? In particular, is it clear that this work predicts neither resolution, disease, disease risk, nor patient outcomes, and that V9.1 did not establish superiority over V8?
 
 ## 3. Does my label construction make sense?
 
@@ -18,7 +18,7 @@ Would a judge focus most on conditioning the cohort on clear later outcomes, dep
 
 ## 5. What should I explain more clearly?
 
-Which step is hardest to follow: how a VUS enters the cohort, what direction means, how the historical cutoff works, why opened labels cannot be final, or why V9.1 can have higher pathogenic recall but lower accuracy? I want the explanation to be understandable without removing the scientific boundary.
+Which step is hardest to follow: how a VUS enters the cohort, what direction means, how the historical cutoff works, why opened labels cannot be final, or why V9.1 can have higher pathogenic recall but lower accuracy? Is it also clear that VUS is not one uniform bucket and that uncertain does not mean equally uncertain? I want the explanation to be understandable without removing the scientific boundary.
 
 ## 6. Is the no-medical-advice boundary strong enough?
 
@@ -39,3 +39,11 @@ Besides the frozen prohibitions, what tempting analysis would weaken the project
 ## 10. What would make the project publishable or more rigorous?
 
 What would an expert expect beyond the January 2027-or-later test: independent label review, condition-specific outcomes, external replication, a formal analysis plan, stronger dependence modeling, or different statistics? Which addition would address the largest weakness rather than just make the project longer? V8, original V9, V9.1, and the opened labels must remain unchanged.
+
+## 11. Is the relationship to VUS subclassing accurate?
+
+Some clinical labs use or have used submitter-specific ideas such as VUS-low, VUS-mid, and VUS-high; these are not universal official guideline tiers. Does the packet make it clear that Variant Time Machine did not invent VUS subclassing? Is the project framed accurately as a historical validation study of public ClinVar reclassification signals that may overlap with subclassing but does not replace expert variant interpretation?
+
+## 12. Am I interpreting the signal too strongly?
+
+One possible explanation is that older VUS records already contain evidence-strength patterns related to being closer to benign or pathogenic. Have I stated clearly enough that this is an interpretation, not proven biological causation? What analysis after the frozen future test could help distinguish existing evidence-strength patterns, submission artifacts, and other explanations without changing the current locked process?

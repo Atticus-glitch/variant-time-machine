@@ -46,16 +46,18 @@ def test_dashboard_homepage_and_assets_load(client: FlaskClient) -> None:
     response = client.get("/")
     assert response.status_code == 200
     page = response.get_data(as_text=True)
+    compact_page = " ".join(page.split())
     for heading in (
         "Variant Time Machine",
         "What the project is actually trying to do",
+        "VUS Is Not One Bucket",
         "The main result, without hiding the tradeoff",
         "What V9.1 improved, and what got worse",
         "Practice is useful. It is not the final exam.",
         "A timestamped promise before the answers exist",
         "Words that make the rest of the project easier to read",
         "The original dashboard is still here, just not in the way first",
-        "Documents for teachers, mentors, judges, and applications",
+        "Documents for teachers, reviewers, judges, and applications",
         "Project record and current boundary",
     ):
         assert heading in page
@@ -66,6 +68,14 @@ def test_dashboard_homepage_and_assets_load(client: FlaskClient) -> None:
         "Practice is useful. It is not the final exam."
     )
     assert "Not medical advice." in page
+    assert "Framing updated after outside expert feedback." in page
+    assert "it is not an endorsement or a review of the whole project" in compact_page
+    for subclass in ("VUS-low", "VUS-mid", "VUS-high"):
+        assert subclass in page
+    assert "not universal official guideline tiers" in compact_page
+    assert "does not claim to invent it" in compact_page
+    assert "replace expert variant interpretation" in compact_page
+    assert "does not prove new biological causation" in page
     assert "/static/guided.css" in page
 
     assert client.get("/static/styles.css").status_code == 200

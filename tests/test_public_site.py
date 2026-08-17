@@ -21,9 +21,14 @@ def test_pages_build_is_static_and_contains_the_guided_story(tmp_path: Path) -> 
     builder.build_public_site(output)
 
     page = (output / "index.html").read_text(encoding="utf-8")
+    compact_page = " ".join(page.split())
     assert "Variant Time Machine" in page
     assert "Practice is useful. It is not the final exam." in page
     assert "Future Validation Lock" in page
+    assert "VUS Is Not One Bucket" in page
+    assert "VUS-low" in page and "VUS-mid" in page and "VUS-high" in page
+    assert "Framing updated after outside expert feedback." in page
+    assert "not an endorsement or a review of the whole project" in compact_page
     assert "Not medical advice." in page
     assert "{{" not in page
     assert 'href="/' not in page

@@ -136,10 +136,12 @@ def test_explanation_packet_links_and_documents_load(client: FlaskClient) -> Non
         "v8_vs_v9_1_tradeoff.md": "V8 vs. V9.1: The Tradeoff",
         "future_validation_summary.md": "Future Validation Summary",
         "limitations_and_no_medical_advice.md": "Limitations and No Medical Advice",
-        "mentor_summary.md": "Variant Time Machine: Mentor Summary",
+        "mentor_summary.md": (
+            "Variant Time Machine: Feedback Summary for Potential Reviewers"
+        ),
     }
     homepage = client.get("/").get_data(as_text=True)
-    assert "Documents for teachers, mentors, judges, and applications" in homepage
+    assert "Documents for teachers, reviewers, judges, and applications" in homepage
     for filename, title in documents.items():
         route = f"/application_packet/{filename}"
         assert f'href="{route}"' in homepage

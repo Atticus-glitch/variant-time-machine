@@ -6,6 +6,14 @@ This project asks a narrow historical question. Among variants already known to 
 
 It does not predict whether a VUS will resolve. It does not predict disease, disease risk, diagnosis, treatment response, or patient outcome.
 
+## VUS is not one uniform category
+
+Uncertain does not mean equally uncertain. Some VUS lean benign, some are more truly unclear, and some lean pathogenic. Some clinical labs use or have used submitter-specific subclass ideas such as VUS-low, VUS-mid, and VUS-high; these are not universal official guideline tiers. Variant Time Machine did not invent VUS subclassing and does not replace expert variant interpretation.
+
+Variant Time Machine is a historical validation project. It tests whether public historical ClinVar data contains signals that predict later VUS reclassification direction. This may overlap with VUS subclassing, but it does not replace expert variant interpretation.
+
+**Source note:** After outside expert feedback, I added a clearer limitation: VUS is not one uniform category. Some labs use submitter-specific lower, middle, and higher-suspicion subclasses, not universal official guideline tiers. Variant Time Machine should be understood as a historical validation study of public ClinVar reclassification signals, not as a replacement for expert variant interpretation. The feedback was about this limitation and does not imply review or endorsement of the full project.
+
 ## Not medical advice
 
 This work must not be used to classify a patient's variant or to make decisions about testing, diagnosis, treatment, screening, pregnancy, or family members. A prediction of pathogenic direction is not a diagnosis. A prediction of benign direction is not reassurance about a person's health.
@@ -36,6 +44,8 @@ V9.1 uses 64 older-only fields about consequence and type, ClinVar review and su
 
 There is no formal, reliable ranking of individual features. Ablation suggests consequence information carried much of the signal, while allowed metadata and other fields changed performance. That supports cautious statements about groups of features, not claims that one field explains a prediction.
 
+One possible explanation for the signal is that older VUS records already contain evidence-strength patterns related to being closer to benign or pathogenic. This is an interpretation, not proven biological causation. The model may partly reflect existing expert evidence or submission patterns, but this study does not establish exactly why the signal appears and does not show that a model can replace expert interpretation.
+
 The consequence-only baseline uses 17 consequence and type features. On the opened 1,000 rows it reached 80.9% accuracy, 83.50% balanced accuracy, and 87.63% pathogenic recall. This comparison shows how far broad mutation category alone can go. It is not a medical baseline and does not establish clinical usefulness.
 
 ## Leakage and generalization limits
@@ -46,6 +56,6 @@ The lock proves which artifact and procedure were committed at a particular exte
 
 ## A future score may fall
 
-The January 2027-or-later score may be lower than the internal estimate. That could happen because of ordinary sampling uncertainty, overfitting during development, changes in ClinVar, or a hidden shortcut that no longer works. A lower score must be reported without tuning the model on those answers.
+The January 2027-or-later score may be lower than the internal estimate or may fail to support the internal signal. That could happen because of ordinary sampling uncertainty, overfitting during development, changes in ClinVar, or a hidden shortcut that no longer works. A lower score must be reported without tuning the model on those answers.
 
 A lower result could still be useful. It could show which internal conclusions did not transfer, measure time drift, reveal an error tradeoff, and give later studies a more honest starting point. Scientific value can come from finding a limit, not only from confirming a high score.

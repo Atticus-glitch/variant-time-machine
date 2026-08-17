@@ -74,3 +74,53 @@ def test_packet_preserves_required_status_and_safety_language() -> None:
     assert "no independent final validation" in combined.casefold()
     assert "not medical advice" in combined.casefold()
     assert "january 2027-or-later" in combined.casefold()
+
+
+def test_packet_adds_vus_subclassing_context_without_attribution_overreach() -> None:
+    target_files = {
+        "one_page_abstract.md",
+        "mentor_summary.md",
+        "three_minute_explanation.md",
+        "ten_minute_judge_explanation.md",
+        "judge_q_and_a.md",
+        "limitations_and_no_medical_advice.md",
+        "what_i_need_feedback_on.md",
+    }
+    combined = "\n".join(
+        (PACKET_ROOT / name).read_text(encoding="utf-8")
+        for name in sorted(target_files)
+    )
+    folded = combined.casefold()
+    for phrase in (
+        "vus is not one uniform",
+        "vus-low",
+        "vus-mid",
+        "vus-high",
+        "historical validation project",
+        "outside expert feedback",
+        "not universal official guideline tiers",
+    ):
+        assert phrase in folded
+    assert "honestly" not in folded
+    assert "\u2014" not in combined
+    assert "my mentor" not in folded
+    assert "official mentor" not in folded
+    assert "endorsed the project" not in folded
+    assert "variant time machine invented vus subclassing" not in folded
+    assert "replaces expert variant interpretation" not in folded
+
+    questions = (PACKET_ROOT / "judge_q_and_a.md").read_text(encoding="utf-8")
+    for question in (
+        "Don't scientists already know some VUS are more suspicious than others?",
+        "How is your project different from VUS subclassing?",
+        "Does this mean your model is just learning existing expert evidence?",
+        (
+            "Why does the project still matter if VUS-low, VUS-mid, and VUS-high "
+            "already exist?"
+        ),
+        (
+            "Would your model be useful if professional guidelines add official VUS "
+            "subclasses?"
+        ),
+    ):
+        assert question in questions
