@@ -59,6 +59,16 @@ All intervals are above zero. On development data that is encouraging, but it is
 
 Residue evidence matters most. For a missense variant, knowing whether nearby amino acids already had pathogenic or benign calls is the biggest single improvement. Among opened missense rows, a pathogenic call at the same residue existed for 23% of variants that later went pathogenic, compared with 1% of those that went benign (leakage audit). The audit's logistic ablation found the gene and gnomAD groups add little. They stay because they were pre-registered.
 
+## Freeze (2026-11-21)
+
+- **Final model:** logistic regression, C = 1.0, threshold 0.54. It was selected on all 10,818 development rows (`outputs/v10/v10_freeze_manifest.json`).
+- **Predictions:** made for all 296,627 Future Validation Lock cohort variants from the July 2026 release only. 69,691 are predicted pathogenic.
+- **Fingerprints:**
+  - `final_test_predictions.csv`: SHA-256 `536e2333…8a6f`, committed in e3b2196.
+  - The model file is git-ignored, like V9.1's. Its SHA-256 is in the manifest.
+- **Earlier run:** a freeze run made before the audit fixes was overwritten. No ClinVar release after July 2, 2026 was touched by either run.
+- **Hashes are of the files as written.** Git on Windows may convert line endings when it checks files out, which changes a file's SHA-256. Verify against the committed blobs.
+
 ## Caveats
 
 - **Adaptive design.** The labels on these 1,000 rows were opened before V10 was designed, and V8's errors on them motivated V10. The estimate is therefore optimistic.
